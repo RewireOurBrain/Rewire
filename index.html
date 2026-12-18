@@ -329,7 +329,7 @@ body:has(#splash) #fT .bub{opacity:0}#fT .bub{transition:opacity .3s}
 <section class="scr" id="ward">
  <div class="row lab"><button id="wBack" class="lab">◀ Title</button><span>Kitsu's wardrobe</span><span id="wCount">0/6</span></div>
  <div class="wHero"><span class="crop"><img id="wHero" alt="Kitsu in his outfit"></span><p class="lab" id="wWear" style="color:var(--mus);margin-top:6px"></p></div>
- <p class="lab" style="margin-top:12px">Unlock items by playing. One item per spot: head, face, neck.</p>
+ <p class="lab" style="margin-top:12px">Unlock items by playing. One item per spot: head, face, neck, body, side.</p>
  <div class="wgrid" id="wGrid"></div>
 </section>
 
@@ -682,15 +682,42 @@ const stageOf = () => Math.min(4, rankOf(S.xp));
 /* ---------- wardrobe ---------- */
 const OUTL = '#3B2230';
 const ANCH = [{cx:39.5, top:47, eye:57, chin:63, k:1}, {cx:39, top:42, eye:57, chin:64, k:1.07}, {cx:39.5, top:36, eye:53, chin:60, k:1.13}, {cx:40, top:35, eye:50, chin:58, k:1.27}, {cx:39.5, top:33, eye:48, chin:56, k:1.23}];
+const SAM_U = 'Find 25 Uncharted answers', SAM_F = () => S.tapes.filter(t => t.tier === 4).length >= 25;
 const WARD = [
   {id:'scarf', n:'Teal scarf', slot:'neck', u:'Collect 5 mixtapes', f:() => S.tapes.length >= 5, p:(x, R) => { R(29,65,21,5,OUTL); R(30,66,19,3,'#7FB7B9'); R(30,66,19,1,'#A9D2D3'); [33,39,45].forEach(i => R(i,67,2,1,'#5E9C9F')); R(43,69,6,9,OUTL); R(44,69,4,7,'#7FB7B9'); R(44,69,2,7,'#A9D2D3'); R(44,76,1,2,'#A9D2D3'); R(46,76,1,2,'#A9D2D3'); }},
   {id:'phones', n:'Headphones', slot:'head', u:'Keep a 7-day streak', f:() => S.streak >= 7, p:(x, R) => { for (let i = 0; i <= 30; i++) { const t = i / 30, X = 24 + i, Y = Math.round(45 - Math.sin(t * Math.PI) * 6); R(X,Y-1,1,3,OUTL); R(X,Y,1,1,'#6B5E96'); } R(20,51,7,10,OUTL); R(21,52,5,8,'#2A2440'); R(22,53,2,5,'#F3A98B'); R(52,51,7,10,OUTL); R(53,52,5,8,'#2A2440'); R(55,53,2,5,'#F3A98B'); }},
   {id:'cap', n:'Tiny cap', slot:'head', u:'Land your first Wildcard', f:() => S.tapes.some(t => t.tier === 5), p:(x, R) => { R(31,40,17,8,OUTL); R(32,41,15,6,'#E38C6A'); R(33,41,9,2,'#F3A98B'); R(38,39,3,2,OUTL); R(39,39,1,1,'#F3D98F'); R(40,46,13,3,OUTL); R(41,46,11,1,'#C96D4E'); R(32,45,15,1,'#F3D98F'); }},
   {id:'shades', n:'Shades', slot:'face', u:'Find 3 Uncharted answers', f:() => S.tapes.filter(t => t.tier === 4).length >= 3, p:(x, R) => { R(31,55,8,5,OUTL); R(32,56,6,3,'#2A2440'); R(33,56,2,1,'#A9D2D3'); R(41,55,8,5,OUTL); R(42,56,6,3,'#2A2440'); R(43,56,2,1,'#A9D2D3'); R(38,56,4,1,OUTL); }},
   {id:'flower', n:'Lilac flower', slot:'head', u:'Finish 10 quests', f:() => Object.values(S.quests).reduce((s, q) => s + Object.keys(q || {}).length, 0) + Object.keys(S.weekly || {}).length >= 10, p:(x, R) => { const c = '#D6C9EE'; R(48,43,7,7,OUTL); R(49,44,5,5,c); R(50,43,3,1,OUTL); R(49,45,1,3,'#BFAEE3'); R(50,45,3,3,'#F3D98F'); R(51,46,1,1,'#E38C6A'); R(44,46,5,4,OUTL); R(45,47,3,2,c); }},
-  {id:'bow', n:'Gold bow tie', slot:'neck', u:'Reach rank Pathfinder', f:() => rankOf(S.xp) >= 2, p:(x, R) => { R(33,65,14,6,OUTL); R(34,66,5,4,'#F3D98F'); R(41,66,5,4,'#F3D98F'); R(38,66,4,4,OUTL); R(39,67,2,2,'#E2BF62'); R(34,66,2,1,'#FFF2C6'); R(41,66,2,1,'#FFF2C6'); }}
+  {id:'bow', n:'Gold bow tie', slot:'neck', u:'Reach rank Pathfinder', f:() => rankOf(S.xp) >= 2, p:(x, R) => { R(33,65,14,6,OUTL); R(34,66,5,4,'#F3D98F'); R(41,66,5,4,'#F3D98F'); R(38,66,4,4,OUTL); R(39,67,2,2,'#E2BF62'); R(34,66,2,1,'#FFF2C6'); R(41,66,2,1,'#FFF2C6'); }},
+  /* Samurai set: a rare unlock, three pieces worn separately or together */
+  {id:'kabuto', n:'Samurai helmet', set:'samurai', slot:'head', u:SAM_U, f:SAM_F, p:(x, R) => {
+    const G = '#E2BF62', G2 = '#FFF2C6';
+    for (let i = 0; i <= 6; i++) { R(36 - i, 42 - i, 3, 3, OUTL); R(43 + i, 42 - i, 3, 3, OUTL); }
+    for (let i = 0; i <= 6; i++) { R(37 - i, 43 - i, 1, 1, G); R(44 + i, 43 - i, 1, 1, G); }
+    R(30,37,1,1,G2); R(50,37,1,1,G2);
+    R(31,43,18,2,OUTL); R(29,45,22,7,OUTL); R(32,44,16,1,'#3F4F8C'); R(30,45,20,6,'#3F4F8C'); R(31,45,9,1,'#5A6BB0'); R(30,47,20,1,'#2E3A6B'); R(30,49,20,1,'#2E3A6B');
+    R(37,42,6,5,OUTL); R(38,43,4,3,'#B5403A'); R(39,43,2,1,'#E07A70');
+    R(26,50,28,5,OUTL); R(27,51,26,3,'#B5403A'); R(27,51,26,1,'#D4655B'); R(27,53,26,1,'#8E2F2A');
+    R(25,49,4,4,OUTL); R(26,50,2,2,G); R(51,49,4,4,OUTL); R(52,50,2,2,G); }},
+  {id:'haori', n:'Indigo haori', set:'samurai', slot:'body', u:SAM_U, f:SAM_F, p:(x, R) => {
+    const I = '#3F4F8C', D = '#2E3A6B', L = '#5A6BB0';
+    for (let y = 66; y <= 80; y++) { const w = Math.floor((y - 66) / 4), l = 30 - w, r = 49 + w, v = y < 73 ? Math.max(0, 4 - Math.floor((y - 66) / 2)) : 0, edge = y === 66 || y === 80;
+      if (v) { R(l, y, 40 - v - l, 1, edge ? OUTL : I); R(40 + v, y, r - 40 - v + 1, 1, edge ? OUTL : I); R(39 - v, y, 1, 1, OUTL); R(40 + v, y, 1, 1, OUTL); }
+      else R(l, y, r - l + 1, 1, edge ? OUTL : I);
+      R(l, y, 1, 1, OUTL); R(r, y, 1, 1, OUTL); if (!edge) R(l + 1, y, 1, 1, L); if (y >= 76 && !edge) R(39, y, 2, 1, D); }
+    R(29,73,22,3,OUTL); R(30,74,20,1,'#B5403A'); R(30,74,20,1,'#B5403A'); R(38,73,4,3,OUTL); R(39,74,2,1,'#E07A70');
+    R(32,69,2,2,'#E2BF62'); R(46,69,2,2,'#E2BF62'); }},
+  {id:'katana', n:'Katana', set:'samurai', slot:'side', u:SAM_U, f:SAM_F, p:(x, R) => {
+    for (let i = 0; i <= 9; i++) { const X = 19 + i, Y = Math.round(81 - i * 0.6); R(X, Y - 1, 1, 4, OUTL); }
+    for (let i = 0; i <= 9; i++) { const X = 19 + i, Y = Math.round(81 - i * 0.6); R(X, Y, 1, 2, '#6B2C2A'); if (i === 3 || i === 7) R(X, Y, 1, 1, '#A24A44'); }
+    R(18,80,2,4,OUTL); R(18,81,1,2,'#E2BF62');
+    R(28,72,4,7,OUTL); R(29,73,2,5,'#E2BF62'); R(29,73,1,2,'#FFF2C6');
+    for (let i = 0; i <= 5; i++) { const X = 32 + i, Y = Math.round(75 - i * 0.6); R(X, Y - 1, 1, 4, OUTL); }
+    for (let i = 0; i <= 5; i++) { const X = 32 + i, Y = Math.round(75 - i * 0.6); R(X, Y, 1, 2, i % 2 ? '#2E3A6B' : '#F6F1E9'); }
+    R(38,70,2,4,OUTL); R(38,71,1,2,'#E2BF62'); }}
 ];
-const AY = {head:'top', face:'eye', neck:'chin'};
+const AY = {head:'top', face:'eye', neck:'chin', body:'chin', side:'chin'};
 function drawWear(ids){
   return (x, st) => ids.forEach(id => {
     const w = WARD.find(q => q.id === id); if (!w) return;
@@ -749,7 +776,7 @@ function flushRank(){ if (rankPending != null) { const r = rankPending; rankPend
 const QT = {
   back2:{t:'Land 2 Back road answers or better', goal:2, xp:60, f:r => r.ans.filter(a => a.tier >= 3).length},
   side5:{t:'Land 5 Side road answers or better', goal:5, xp:50, f:r => r.ans.filter(a => a.tier >= 2).length},
-  combo4:{t:'Reach a x4 combo', goal:1, xp:50, f:r => r.maxCombo >= 4 ? 1 : 0},
+  combo4:{t:'Hit the max x3 combo', goal:1, xp:50, f:r => r.maxCombo >= 3 ? 1 : 0},
   score30:{t:'Score 30 or more in the run', goal:30, xp:60, f:r => r.score},
   noBeat:{t:'No Beaten path answers in the run', goal:1, xp:80, f:r => r.done && !r.ans.some(a => a.tier === 1) ? 1 : 0},
   boss:{t:'Beat the boss with Side road or better', goal:1, xp:40, f:r => r.ans[5] && r.ans[5].tier >= 2 ? 1 : 0}
