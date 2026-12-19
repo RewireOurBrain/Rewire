@@ -743,16 +743,17 @@ function checkClaims(){
 }
 
 /* ---------- Wikipedia connection check (free, no account): does the answer's article mention the prompt's key word? ---------- */
-const KW_STOP = new Set('name a an the some something someone somewhere that this you your youd you\'d can could would might will is are was be been of in on to for with from or and it its by at as do does did find found have has had what which who where when there their they them very most more often usually famous well known kind type sort thing things people person place places word words other also into out over under about every'.split(' '));
+const KW_STOP = new Set('name a an the some something someone somewhere that this you your youd you\'d can could would might will is are was be been of in on to for with from or and it its by at as do does did find found have has had what which who where when there their they them very most more often usually famous well known kind type sort thing things people person place places word words other also into out over under about every see seen put eat get got make say use used lose feel hear heard add take keep wear buy any all one two three five ten but not never ago years exist exists existed barely better time day lot lots kids isnt cant didnt dont wont its thats youd youre itll means meaning changes front after before'.split(' '));
 const KW_WEAK = new Set('animal animals country countries city cities food foods colour color sport sports game games plant plants song songs movie movies film films book books number numbers language languages painting paintings object objects item items brand brands job jobs instrument instruments'.split(' '));
 function keyWords(p){
   if (p._kw) return p._kw;
   if (p.k) return p._kw = [].concat(p.k);
-  const w = p.t.toLowerCase().replace(/[^a-z' -]/g, ' ').split(/[\s-]+/).map(x => x.replace(/'s$/, '').replace(/'/g, '')).filter(x => x.length >= 3 && !KW_STOP.has(x));
+  if (p.c === 'words') return p._kw = [];   // word-play prompts: an encyclopedia can't judge them
+  const w = p.t.toLowerCase().replace(/[^a-z' -]/g, ' ').split(/[\s-]+/).map(x => x.replace(/'s$/, '').replace(/'/g, '')).filter(x => x.length >= 3 && !KW_STOP.has(x)).reverse();   // the thing named usually comes last
   const strong = w.filter(x => !KW_WEAK.has(x));
   return p._kw = (strong.length ? strong : w).slice(0, 3);
 }
-const kwRe = k => new RegExp('\\b' + (k.length > 5 ? k.slice(0, k.length - (/(ing|ies)$/.test(k) ? 3 : 2)) : k.replace(/s$/, '')) + '[a-z]*', 'i');
+const kwRe = k => k.length <= 4 ? new RegExp('\\b' + k + '(s|es)?\\b', 'i') : new RegExp('\\b' + (k.length > 5 ? k.slice(0, k.length - (/(ing|ies)$/.test(k) ? 3 : 2)) : k.replace(/s$/, '')) + '[a-z]*', 'i');
 async function wikiLink(p, raw){
   if (!APP || !navigator.onLine) return null;
   const kws = keyWords(p); if (!kws.length) return null;
@@ -1137,19 +1138,19 @@ async function unknown(raw){
     const ck = crowdKnown(p, raw);
     if (ck && !(J && J.wild)) return finalize({tier:2, key:n, label:raw.trim().toLowerCase(), crowd:true, said:ck.n}, raw);
   }
-  if (J) return J.valid ? finalize({tier:J.tier, key:norm(J.canonical || raw), label:J.canonical || raw, fact:J.fact, judged:true, wiki:J.wiki}, raw) : J.wild ? finalize(wildHit(J), raw) : finalize({tier:0, key:n, label:raw, reason:J.reason}, raw);
+  if (J) return J.valid ? finalize({tier:J.tier, key:norm(J.canonical || raw), label:J.canonical || raw, fact:J.fact, judged:true, wiki:J.wiki, unchecked:J.unchecked}, raw) : J.wild ? finalize(wildHit(J), raw) : finalize({tier:0, key:n, label:raw, reason:J.reason}, raw);
   stopTimer(); flit('fP', 'think');
   busy = true; $('pLock').disabled = true; $('pLock').textContent = 'Scanning…';
   $('pNote').textContent = APP ? 'Not on the known list · checking it' : 'Not on the known list · Claude is checking it';
   let v = null;
   try { v = await judge(p, raw); } catch (e) { v = null; console.warn('judge', e); }
-  if (APP && v && v.valid) { $('pNote').textContent = 'Not on the known list · checking Wikipedia'; try { v.wiki = await wikiLink(p, raw); } catch (e) { v.wiki = null; } }
+  if (APP && v && v.valid) { $('pNote').textContent = 'Not on the known list · checking Wikipedia'; try { v.wiki = await wikiLink(p, raw); } catch (e) { v.wiki = null; } if (!v.wiki) { v.tier = 1; v.unchecked = true; } }
   busy = false;
   if (v && typeof v.valid === 'boolean') {
     const t = Math.min(4, Math.max(1, Math.round(+v.tier || 3)));
-    (S.judged[p.id] || (S.judged[p.id] = {}))[n] = {valid:v.valid, wild:!v.valid && !!v.wildcard, tier:t, canonical:String(v.canonical || raw).slice(0, 40), reason:String(v.reason || '').slice(0, 140), fact:String(v.fact || '').slice(0, 180), wiki:v.wiki || null};
+    (S.judged[p.id] || (S.judged[p.id] = {}))[n] = {valid:v.valid, wild:!v.valid && !!v.wildcard, tier:t, canonical:String(v.canonical || raw).slice(0, 40), reason:String(v.reason || '').slice(0, 140), fact:String(v.fact || '').slice(0, 180), wiki:v.wiki || null, unchecked:!!v.unchecked};
     const J2 = S.judged[p.id][n];
-    return J2.valid ? finalize({tier:J2.tier, key:norm(J2.canonical), label:J2.canonical, fact:J2.fact, judged:true, wiki:J2.wiki}, raw) : J2.wild ? finalize(wildHit(J2), raw) : finalize({tier:0, key:n, label:raw, reason:J2.reason}, raw);
+    return J2.valid ? finalize({tier:J2.tier, key:norm(J2.canonical), label:J2.canonical, fact:J2.fact, judged:true, wiki:J2.wiki, unchecked:J2.unchecked}, raw) : J2.wild ? finalize(wildHit(J2), raw) : finalize({tier:0, key:n, label:raw, reason:J2.reason}, raw);
   }
   finalize({tier:0, key:n, label:raw, pending:true}, raw);
 }
@@ -1195,7 +1196,7 @@ function finalize(hit, raw){
   let pts = 0;
   if (tier === 5) { pts = TIERS[5].pts; cur.wild = (cur.wild || 0) + 1; }
   else if (tier >= 2) { pts = TIERS[tier].pts * cur.combo; cur.combo = Math.min(3, cur.combo + 1); }
-  else if (tier === 1) { pts = 1; cur.combo = 1; }
+  else if (tier === 1) { pts = 1; if (!hit.unchecked) cur.combo = 1; }
   else if (!hit.pending) cur.combo = 1;
   if (boss) pts *= 3;
   if (cur.mode === 'bonus') pts = Math.ceil(pts / 2);
@@ -1203,7 +1204,7 @@ function finalize(hit, raw){
   cur.score += pts;
   const a = {pid:p.id, raw:raw.slice(0, 40), key:hit.key, label:hit.label, tier, pts, pending:!!hit.pending, timeout:!!hit.timeout};
   cur.ans.push(a);
-  if (cur.mode === 'road' && !hit.pending && tier <= 1) cur.lives--;
+  if (cur.mode === 'road' && !hit.pending && tier <= 1 && !hit.unchecked) cur.lives--;
   if (cur.mode !== 'road') addXp(pts); else addXp(pts / 2);
   if (hit.pending) S.pending.push({pid:p.id, raw:raw.slice(0, 40), dk:DK, i, mode:cur.mode});
   if (tier >= 1 && !hit.pending) pushPick(p.id, SUPA ? ckey(hit) : hit.key);
@@ -1213,7 +1214,7 @@ function finalize(hit, raw){
   else if (newTape) checkQuests();
   checkWard();
   save();
-  lastRev = {p, a, hit, prevCombo, boss, lifeLost: cur.mode === 'road' && !hit.pending && tier <= 1};
+  lastRev = {p, a, hit, prevCombo, boss, lifeLost: cur.mode === 'road' && !hit.pending && tier <= 1 && !hit.unchecked};
   showReveal(p, a, hit, src, prevCombo, boss, newTape);
 }
 /* app version: no Claude judge, so the player can claim a clever off-list answer as a Wildcard (honour system, same cap) */
@@ -1247,13 +1248,13 @@ function showReveal(p, a, hit, src, prevCombo, boss, newTape){
   $('rNum').textContent = cur.mode === 'road' ? pad(cur.ans.length, 2) + ' · ' + '♥'.repeat(Math.max(0, cur.lives)) : pad(cur.ans.length, 2) + '/' + pad(total(), 2);
   $('rScore').textContent = pad(cur.score); $('rCombo').textContent = 'X' + cur.combo;
   const stamp = $('rStamp');
-  stamp.textContent = a.pending ? 'Saved' : a.timeout ? '⏱ Time\'s up' : a.tier === 0 ? '✕ No dice ✕' : a.tier >= 3 ? '★ ' + TIERS[a.tier].n + ' ★' : TIERS[a.tier].n;
+  stamp.textContent = a.pending ? 'Saved' : a.timeout ? '⏱ Time\'s up' : a.tier === 0 ? '✕ No dice ✕' : a.tier === 1 && hit.unchecked ? 'Unchecked' : a.tier >= 3 ? '★ ' + TIERS[a.tier].n + ' ★' : TIERS[a.tier].n;
   stamp.style.transform = a.tier <= 1 ? 'rotate(3deg)' : 'rotate(-5deg)';
   $('rWord').textContent = a.label;
   const parts = [];
   if (a.tier === 5) parts.push('+12 witty answer' + (boss ? ' × 3 boss' : '') + (cur.mode === 'bonus' ? ' ÷ 2 bonus' : '') + ' · combo kept · ' + (WILD_MAX - (cur.wild || 0)) + ' Wildcard' + (WILD_MAX - (cur.wild || 0) === 1 ? '' : 's') + ' left');
   if (a.tier >= 2 && a.tier < 5) parts.push('+' + TIERS[a.tier].pts + (prevCombo > 1 ? ' × ' + prevCombo + ' combo' : '') + (boss ? ' × 3 boss' : '') + (cur.mode === 'bonus' ? ' ÷ 2 bonus' : ''));
-  if (a.tier === 1) parts.push('Safe, but it barely counts · combo reset');
+  if (a.tier === 1) parts.push(hit.unchecked ? 'Couldn’t check it, so +1 · combo kept' : 'Safe, but it barely counts · combo reset');
   if (a.tier === 0 && !a.pending) parts.push(hit.reason || 'That doesn\'t fit this prompt · combo reset');
   if (a.tier === 5 && hit.reason) parts.push(hit.reason);
   if (a.pending) parts.push('Claude couldn\'t be reached · it will be scored next time you play');
@@ -1568,7 +1569,7 @@ function settings(){
   <label class="row" style="min-height:44px"><span>Relaxed mode · no timer</span><input type="checkbox" id="setRelax" ${S.relaxed ? 'checked' : ''} style="width:22px;height:22px"></label>
   <label class="row" style="min-height:44px"><span>Kitsu's chatter</span><input type="checkbox" id="setChat" ${S.chat ? 'checked' : ''} style="width:22px;height:22px"></label>
   <div class="card" style="margin-top:12px">${APP ? `<p class="lab"><b>Where progress is saved</b>On this phone, in the app. Back it up now and then.</p>
-  <p class="lab" style="margin-top:10px"><b>Answers not on the list</b>Real-looking answers count as a Side road. If Wikipedia links one to the prompt, you're offered a Wildcard.</p>
+  <p class="lab" style="margin-top:10px"><b>Answers not on the list</b>Answers we can't check score +1 and keep your combo. They count as a Side road if Wikipedia links them to the prompt (you're also offered a Wildcard) or once 3+ players give them.</p>
   ${SUPA ? `<p class="lab" style="margin-top:10px"><b>Players' answers</b>Your first answer to each prompt is shared as an anonymous count (no name or account), so rarity comes from real answers once ${CROWD_MIN}+ players answer a prompt. Answers ${CROWD_KNOWN}+ players give join the list. Wildcards you claim are voted on by other players. Players so far: ${players}.</p>` : `<p class="lab" style="margin-top:10px"><b>Rarity</b>Uses our built-in estimates.</p>`}` : `<p class="lab"><b>Where progress is saved</b>${synced ? 'Your Claude account · works on any device' : 'This browser only · connect to save to your account'}</p>
   <p class="lab" style="margin-top:10px"><b>Real rarity data</b>Your first answer to each prompt is shared as an anonymous count, so rarity can come from real answers once ${CROWD_MIN}+ people answer a prompt. Players so far: ${players}.</p>
   <p class="lab" style="margin-top:10px"><b>Claude judge</b>Answers not on the list are checked by Claude. If Claude can't be reached, they're saved and scored later.</p>`}</div>
