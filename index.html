@@ -41,6 +41,26 @@
 @keyframes tvroll{0%{top:-30%;opacity:1}100%{top:110%;opacity:1}}
 @media (prefers-reduced-motion:reduce){#play .crt.glitch,#play .crt.glitch p,#play .crt.glitch .roll{animation:none}}
 #play.dark .tv{background:linear-gradient(180deg,#2E2846,#1D1930)}
+
+/* v31 cleanup: 4 named chips instead of the 7-rung ladder; compact call line; unchecked card */
+.ladder{border-color:rgba(43,39,36,.8)}
+#reveal.b6 .ladder{border-color:currentColor}
+#rOdds{font:400 24px/1.12 var(--D)}#rOdds small{font:500 11px/1.4 var(--M);letter-spacing:.3px;margin-top:6px}
+.rungs.chips{gap:6px;margin:14px 0 4px;align-items:stretch}
+.rungs.chips i{height:auto;flex:1;opacity:.6;border:1.5px solid var(--ink);border-radius:10px;padding:7px 2px 6px;text-align:center;font-style:normal;color:var(--ink);background:var(--c)}
+.rungs.chips i span{position:static;transform:none;display:block;font:600 10.5px var(--M);text-transform:uppercase;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rungs.chips i b{display:block;font:700 15px var(--M);margin-top:2px}
+.rungs.chips i.dk{background:#1C3436;color:#EBC75E}
+.rungs.chips i.on{opacity:1;height:auto;outline:3px solid currentColor;outline-offset:2px}
+.rungs.chips i.on span{position:static;transform:none;top:auto;left:auto;font:600 10.5px var(--M)}
+#reveal.climb .rungs.chips i{opacity:.25;height:auto}#reveal.climb .rungs.chips i span{visibility:visible}
+#reveal.climb .rungs.chips i.lit{opacity:1;height:auto}
+.ladder .twist{margin-top:10px;border:0;padding:0;background:none!important;font:600 15px/1.35 var(--T)}
+.ladder .twist b{display:inline;font:700 15px var(--T);text-transform:none;letter-spacing:0;margin:0}
+.ladder .could{margin-top:6px;font:600 15px/1.35 var(--T);opacity:1}.ladder .could b{font-weight:700}
+.moreb{display:block;margin-top:10px;text-decoration:underline;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+#reveal.climb .moreb,#reveal.climb .could{visibility:hidden}
+.card.unch{margin-top:12px;color:var(--ink);background:var(--paper);border-style:dashed}
 </style>
 <style>
 :root{--paper:#F6F1E9;--paper2:#ECE5D9;--ink:#2B2724;--terra:#E38C6A;--apri:#F3A98B;--teal:#A9D2D3;--sky:#CFDDF0;--mus:#F3D98F;--lil:#D6C9EE;--deep:#1C3436;--plum:#2A2440;--grey:#B9B0A3;
@@ -382,7 +402,7 @@ body:has(#splash) #fT .bub{opacity:0}#fT .bub{transition:opacity .3s}
  <div id="hQuests" style="margin-top:12px;border-top:1.5px solid var(--ink)"></div>
  <div class="deep" style="margin-top:16px;position:relative"><p class="lab" style="color:var(--mus)">— Weekly hunt</p><p class="disp" id="hWeek" style="font-size:28px;margin-top:8px"></p><div class="row" style="margin-top:10px"><span class="lab" id="hWeekR"></span><span class="px" id="hWeekP" style="font-size:13px;color:var(--mus)"></span></div></div>
  <div style="display:grid;grid-template-columns:repeat(4,1fr);border:1.5px solid var(--ink);border-radius:12px;overflow:hidden;margin-top:16px">
-  <div style="background:var(--paper2);padding:8px"><p class="lab">Beaten</p><p class="disp" style="font-size:22px;margin-top:4px">+1</p></div><div style="background:var(--sky);padding:8px;border-left:1.5px solid var(--ink)"><p class="lab">Side</p><p class="disp" style="font-size:22px;margin-top:4px">+3</p></div><div style="background:var(--teal);padding:8px;border-left:1.5px solid var(--ink)"><p class="lab">Back</p><p class="disp" style="font-size:22px;margin-top:4px">+8</p></div><div style="background:var(--foil);padding:8px;border-left:1.5px solid var(--ink)"><p class="lab">Unchart.</p><p class="disp" style="font-size:22px;margin-top:4px">+15</p></div></div>
+  <div style="background:var(--paper2);padding:8px"><p class="lab">Common</p><p class="disp" style="font-size:22px;margin-top:4px">+1</p></div><div style="background:var(--sky);padding:8px;border-left:1.5px solid var(--ink)"><p class="lab">Side</p><p class="disp" style="font-size:22px;margin-top:4px">+3</p></div><div style="background:var(--teal);padding:8px;border-left:1.5px solid var(--ink)"><p class="lab">Back</p><p class="disp" style="font-size:22px;margin-top:4px">+8</p></div><div style="background:var(--foil);padding:8px;border-left:1.5px solid var(--ink)"><p class="lab">Unchart.</p><p class="disp" style="font-size:22px;margin-top:4px">+15</p></div></div>
  <p class="lab" style="margin-top:10px">Side road or better builds a combo, up to x3. Prompt 6 is a boss worth x3.</p>
  <button class="btn alt sm" id="hRecap" style="margin-top:14px">★ This week so far</button>
  <button class="btn alt sm" id="hJudge" hidden style="margin-top:10px;background:var(--mus)">✦ Judge players' Wildcards</button>
@@ -420,12 +440,14 @@ body:has(#splash) #fT .bub{opacity:0}#fT .bub{transition:opacity .3s}
  <div style="margin-top:26px;position:relative"><span class="stamp" id="rStamp">★ BACK ROAD ★</span><span class="rtick" id="rTick" hidden></span></div>
  <p class="disp" id="rWord"></p>
  <div class="row" style="margin-top:10px;align-items:flex-end"><p class="lab" id="rSub"></p><p class="px" id="rPts" style="font-size:26px;white-space:nowrap"></p></div>
- <p class="twist" id="rTwist" hidden></p>
- <div class="ladder" id="rLadder" hidden><p id="rOdds"></p><div class="rungs" id="rRungs"></div><p class="lab" id="rNextB"></p><p class="lab could" id="rCould"></p></div>
- <div class="card" style="margin-top:12px;color:var(--ink);background:var(--paper)">
+ <div class="ladder" id="rLadder" hidden><p id="rOdds"></p><div class="rungs chips" id="rRungs"></div><p class="twist" id="rTwist" hidden></p><p class="could" id="rCould"></p><button type="button" class="lab moreb" id="rMoreB">More: full breakdown ▾</button></div>
+ <div class="card unch" id="rUnch" hidden><p class="disp" style="font-size:22px;line-height:1.15">We couldn't check this one yet</p><p style="font:600 15px/1.4 var(--T);margin-top:8px">It scores 0 for now. If the AI judge says it fits, you get its points next time you open Rewire, however rare it is.</p><p class="lab" style="margin-top:10px">Wrong answers can't score</p></div>
+ <div class="card" id="rDet" style="margin-top:12px;color:var(--ink);background:var(--paper)">
   <p id="rFact" style="font:600 15px/1.4 var(--T)"></p>
+  <div id="rDetX">
   <p class="lab" style="margin-top:12px" id="rDistL">— How common</p>
   <div class="dist" id="rDist"></div>
+  </div>
   <p class="lab" id="rMore" style="margin-top:10px"></p>
  </div>
  <div id="rQuest" style="margin-top:12px"></div>
@@ -442,7 +464,7 @@ body:has(#splash) #fT .bub{opacity:0}#fT .bub{transition:opacity .3s}
  <div id="yTapes" style="margin-top:12px"></div>
  <div class="deep" style="margin-top:12px"><div class="row"><span class="lab" style="color:var(--mus)">Tomorrow · <span id="yTNo"></span></span><span class="px" id="yCount2" style="font-size:14px;color:var(--teal)"></span></div><p id="yTom" style="font:600 15px/1.4 var(--T);margin-top:6px"></p></div>
  <button class="jgEntry" id="yJudge" hidden><span class="lab">— Players' Wildcards</span><span class="disp" id="yJudgeN" style="font-size:20px">Wildcards waiting</span><span class="lab">Clever or cop-out? Vote · +2 xp each</span><b class="px">▶</b></button>
- <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:10px;margin-top:auto;padding-top:16px"><button class="btn sm" id="yBonus">▶︎ Bonus round</button><button class="btn sm alt" id="yShare">Copy result</button></div>
+ <div style="margin-top:auto;padding-top:16px"><pre class="card" id="yShareP" style="margin:0;background:#fff;color:var(--ink);padding:12px 16px;font:500 14px/1.5 var(--M);white-space:pre-wrap;word-break:break-word"></pre><button class="btn" id="yShare" style="margin-top:12px;width:100%">↗ Share today's run</button><button class="lab" id="yBonus" style="margin-top:12px;text-decoration:underline;align-self:center;display:block;margin-left:auto;margin-right:auto">Bonus round</button></div>
  <button class="lab" id="yHome" style="margin-top:12px;text-decoration:underline;align-self:center">Back to title</button>
 </section>
 
@@ -652,7 +674,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const pad = (n, w = 3) => String(Math.max(0, n)).padStart(w, '0');
 const TIERS = [
   {n:'No dice', pts:0, c:'#2B2724', sq:'⬛'},
-  {n:'Beaten path', pts:1, c:'#ECE5D9', sq:'⬜'},
+  {n:'Common', pts:1, c:'#ECE5D9', sq:'⬜'},
   {n:'Side road', pts:3, c:'#CFDDF0', sq:'🟦'},
   {n:'Back road', pts:8, c:'#A9D2D3', sq:'🟩'},
   {n:'Uncharted', pts:15, c:'#D6C9EE', sq:'🟪'},
@@ -662,15 +684,19 @@ const TYPICAL = [0, 15, 3, 0.8, 0.2, 0.1];
 const WILD_MAX = 2;
 /* rarity bands: the look of a reveal, finer than the points tiers */
 const BANDS = [
-  {id:1, n:'Hive mind',     max:100, line:'You and half the room'},
-  {id:2, n:'Crowd pleaser', max:50,  line:'A popular pick'},
-  {id:3, n:'Beaten path',   max:25,  line:'Safe ground'},
+  {id:1, n:'Common',     max:100, line:'You and half the room'},
+  {id:2, n:'Common', max:50,  line:'A popular pick'},
+  {id:3, n:'Common',   max:25,  line:'Safe ground'},
   {id:4, n:'Side road',     max:10,  line:'Off the main road'},
   {id:5, n:'Back road',     max:3,   line:'Few go this way'},
   {id:6, n:'Uncharted',     max:1,   line:'Almost nobody'},
-  {id:7, n:'Ghost answer',  max:0.5, line:'Practically nobody, ever'}
+  {id:7, n:'Uncharted',  max:0.5, line:'Practically nobody, ever'}
 ];
-const GHOST_PTS = 20, GHOST_N = 100;
+const GHOST_PTS = 20, GHOST_N = Infinity;   // Ghost tier is off until the game has 100+ players per prompt
+/* one set of names on screen: Common, Side road, Back road, Uncharted (bands 1-3 show as Common) */
+const CHIP = [2, 4, 5, 6], CHIP_PTS = [1, 3, 8, 15];
+const tb = b => b ? (b.id <= 3 ? BANDS[1] : b.id === 7 ? BANDS[5] : b) : b;
+const chipIx = b => CHIP.indexOf(tb(b).id);
 const BAND_PTS = [0, 1, 1, 1, 3, 8, 15, GHOST_PTS];
 function bandOf(a, share){
   if (a.ghost) return BANDS[6];
@@ -687,7 +713,7 @@ const CALLS = [
 const callOf = b => CALLS.find(c => b >= c.from && b <= c.to);
 function settle(share, n){ const t = share >= 10 ? 1 : share >= 3 ? 2 : share >= 1 ? 3 : 4; return bandOf({tier:t, ghost:t === 4 && share < 0.5 && n >= GHOST_N}, share); }
 const oneIn = s => s >= 50 ? 2 : Math.max(2, Math.round(100 / Math.max(s, 0.05)));
-const RANKS = [[0,'Tourist'],[600,'Wanderer'],[1600,'Pathfinder'],[3200,'Cartographer'],[6000,'Uncharted']];
+const RANKS = [[0,'Tourist'],[600,'Wanderer'],[1600,'Pathfinder'],[3200,'Cartographer'],[6000,'Trailblazer']];
 const CROWD_MIN = 15;
 const EPOCH = new Date(2025, 11, 31);
 const dayNo = (d = new Date()) => Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH) / 864e5);
@@ -1085,7 +1111,7 @@ const QT = {
   side5:{t:'Land 5 Side road answers or better', goal:5, xp:50, f:r => r.ans.filter(a => a.tier >= 2).length},
   combo4:{t:'Hit the max x3 combo', goal:1, xp:50, f:r => r.maxCombo >= 3 ? 1 : 0},
   score30:{t:'Score 30 or more in the run', goal:30, xp:60, f:r => r.score},
-  noBeat:{t:'No Beaten path answers in the run', goal:1, xp:80, f:r => r.done && !r.ans.some(a => a.tier === 1) ? 1 : 0},
+  noBeat:{t:'No Common answers in the run', goal:1, xp:80, f:r => r.done && !r.ans.some(a => a.tier === 1) ? 1 : 0},
   boss:{t:'Beat the boss with Side road or better', goal:1, xp:40, f:r => r.ans[5] && r.ans[5].tier >= 2 ? 1 : 0}
 };
 function questIds(n){ return shuffle(Object.keys(QT).filter(k => k !== 'finish'), rng(n * 97 + 3)).slice(0, 2).concat('finish'); }
@@ -1310,14 +1336,26 @@ async function processPending(){
   const list = S.pending.slice();
   for (const it of list) {
     const p = B[it.pid];
+    if (!p) { S.pending = S.pending.filter(x => x !== it); continue; }
     let v = null; try { v = await judge(p, it.raw); } catch (e) { return; }
     if (!v || typeof v.valid !== 'boolean') return;
+    if (it.rc && !v.ai) continue;   // an unchecked answer is settled only by the AI judge, never by the offline guess
     const t = Math.min(4, Math.max(1, Math.round(+v.tier || 3)));
     const wild = !v.valid && !!v.wildcard;
-    (S.judged[p.id] || (S.judged[p.id] = {}))[norm(it.raw)] = {valid:v.valid, wild, tier:t, canonical:String(v.canonical || it.raw).slice(0, 40), reason:String(v.reason || '').slice(0, 140), fact:String(v.fact || '').slice(0, 180)};
+    (S.judged[p.id] || (S.judged[p.id] = {}))[norm(it.raw)] = {valid:v.valid, wild, tier:t, canonical:String(v.canonical || it.raw).slice(0, 40), reason:String(v.reason || '').slice(0, 140), fact:String(v.fact || '').slice(0, 180), ai:!!v.ai};
     S.pending = S.pending.filter(x => x !== it);
-    if (v.valid || wild) { const t2 = wild ? 5 : t, pts = TIERS[t2].pts; addXp(pts); const run = S.runs[it.dk]; if (run && run.ans[it.i]) { run.ans[it.i].tier = t2; run.ans[it.i].pts = pts; run.ans[it.i].pending = false; run.score += pts; } if (t2 >= 3) S.tapes.push({pid:p.id, w:String(v.canonical || it.raw).slice(0, 40), tier:t2, d:TODAY}); toast('Scored later · ' + (v.canonical || it.raw) + ' · ' + TIERS[t2].n + ' +' + pts); }
-    else toast('Scored later · ' + it.raw + ' · no dice');
+    const run = S.runs[it.dk], arr = run ? (it.mode === 'bonus' ? (run.bonus && run.bonus.ans) : it.mode === 'run' ? run.ans : null) : null, ans = arr && arr[it.i];
+    if (v.valid || wild) {
+      const t2 = wild ? 5 : t; let pts = TIERS[t2].pts; if (it.rc && it.boss) pts *= 3; if (it.mode === 'bonus') pts = Math.ceil(pts / 2);
+      addXp(it.mode === 'road' ? pts / 2 : pts);
+      if (ans) { ans.tier = t2; ans.pts = pts; ans.pending = false; ans.u = false; ans.label = String(v.canonical || it.raw).slice(0, 40); if (it.mode === 'bonus') run.bonus.score += pts; else run.score += pts; }
+      if (it.rc && t2 <= 4) pushPick(p.id, norm(v.canonical || it.raw));
+      if (t2 >= 3) S.tapes.push({pid:p.id, w:String(v.canonical || it.raw).slice(0, 40), tier:t2, d:TODAY});
+      toast((it.rc ? 'Checked · ' : 'Scored later · ') + (v.canonical || it.raw) + ' · +' + pts);
+    } else {
+      if (ans) { ans.tier = 0; ans.pts = 0; ans.pending = false; ans.u = false; }
+      toast((it.rc ? 'Checked · ' : 'Scored later · ') + it.raw + ' · no dice');
+    }
     save(); renderTitle();
   }
 }
@@ -1332,7 +1370,7 @@ function finalize(hit, raw){
   const ghost = tier === 4 && src && src.src === 'crowd' && src.share < 0.5 && src.n >= GHOST_N;
   if (tier === 5) { pts = TIERS[5].pts; cur.wild = (cur.wild || 0) + 1; }
   else if (tier >= 2) { pts = (ghost ? GHOST_PTS : TIERS[tier].pts) * cur.combo; cur.combo = Math.min(3, cur.combo + 1); }
-  else if (tier === 1) { pts = 1; if (!hit.unchecked) cur.combo = 1; }
+  else if (tier === 1) { if (hit.unchecked) pts = 0; else { pts = 1; cur.combo = 1; } }
   else if (!hit.pending) cur.combo = 1;
   if (boss) pts *= 3;
   if (cur.mode === 'bonus') pts = Math.ceil(pts / 2);
@@ -1345,7 +1383,8 @@ function finalize(hit, raw){
   if (cur.mode === 'road' && !hit.pending && tier <= 1 && !hit.unchecked) cur.lives--;
   if (cur.mode !== 'road') addXp(pts); else addXp(pts / 2);
   if (hit.pending) S.pending.push({pid:p.id, raw:raw.slice(0, 40), dk:DK, i, mode:cur.mode});
-  if (tier >= 1 && !hit.pending) pushPick(p.id, SUPA ? ckey(hit) : hit.key);
+  if (hit.unchecked && !S.pending.some(x => x.rc && x.pid === p.id && norm(x.raw) === norm(raw))) { S.pending.push({pid:p.id, raw:raw.slice(0, 40), dk:DK, i:cur.mode === 'bonus' ? i : i, mode:cur.mode, rc:true, boss}); if (S.pending.length > 40) S.pending.shift(); }
+  if (tier >= 1 && !hit.pending && !hit.unchecked) pushPick(p.id, SUPA ? ckey(hit) : hit.key);
   let newTape = false;
   if (tier >= 3 && !S.tapes.some(t => t.pid === p.id && norm(t.w) === hit.key)) { S.tapes.push({pid:p.id, w:hit.label, tier, d:TODAY}); newTape = true; }
   if (cur.mode === 'run') checkQuests();
@@ -1356,7 +1395,8 @@ function finalize(hit, raw){
   askCall(a, () => showReveal(p, a, hit, src, prevCombo, boss, newTape));
 }
 /* ---------- call your rarity: a bet on your own band, made before the reveal ---------- */
-const callOn = () => cur && cur.mode !== 'road' && S.call !== false;
+const runsDone = () => Object.keys(S.runs || {}).filter(k => k !== DK && S.runs[k] && S.runs[k].done).length;
+const callOn = () => cur && cur.mode !== 'road' && S.call !== false && runsDone() >= 3;   // the bet unlocks after 3 finished runs
 function askCall(a, go){
   if (!callOn() || a.timeout) return go();
   const ov = $('callx');
@@ -1385,7 +1425,7 @@ function resolveCall(a, band){
 let climbT = null;
 function runClimb(sc, band, done){
   clearTimeout(climbT);
-  const rungs = [...$('rRungs').children], tk = $('rTick');
+  const rungs = [...$('rRungs').children], tk = $('rTick'), target = chipIx(band);
   const final = rungs.map(r => r.className);
   sc.classList.add('climb'); tk.hidden = false;
   rungs.forEach(r => r.className = '');
@@ -1395,13 +1435,13 @@ function runClimb(sc, band, done){
   sc.addEventListener('click', skip, true);
   const step = () => {
     if (over) return;
-    const b = BANDS[k];
+    const b = BANDS[CHIP[k] - 1];
     rungs.forEach((r, j) => r.classList.toggle('lit', j <= k));
-    tk.textContent = b.n; tk.style.setProperty('--c', 'var(--b' + b.id + ')'); tk.classList.toggle('dk', b.id >= 6); tk.classList.toggle('g', b.id === 7);
+    tk.textContent = b.n; tk.style.setProperty('--c', 'var(--b' + b.id + ')'); tk.classList.toggle('dk', k === 3); tk.classList.remove('g');
     tk.classList.remove('tk'); void tk.offsetWidth; tk.classList.add('tk');
-    SFX.tick(k >= 4); buzz(8);
-    if (k + 1 >= band.id) { climbT = setTimeout(finish, band.id >= 5 ? 560 : 280); return; }
-    k++; climbT = setTimeout(step, 150 + k * k * 14);
+    SFX.tick(k >= 2); buzz(8);
+    if (k >= target) { climbT = setTimeout(finish, target >= 2 ? 560 : 280); return; }
+    k++; climbT = setTimeout(step, 220 + k * k * 60);
   };
   climbT = setTimeout(step, 220);
 }
@@ -1430,7 +1470,7 @@ const seen = {};
 function showReveal(p, a, hit, src, prevCombo, boss, newTape){
   const sc = $('reveal'); show('reveal');
   const yShare = src ? src.share : TYPICAL[Math.max(1, a.tier)];
-  const band = a.tier >= 1 && a.tier <= 4 && !a.pending && !hit.unchecked ? bandOf(a, yShare) : null;
+  const band = a.tier >= 1 && a.tier <= 4 && !a.pending && !hit.unchecked ? tb(bandOf(a, yShare)) : null;
   sc.className = 'scr on t' + a.tier + (band ? ' b' + band.id : '');
   const cres = resolveCall(a, band);
   seen[a.tier] = (seen[a.tier] || 0) + 1;
@@ -1439,20 +1479,20 @@ function showReveal(p, a, hit, src, prevCombo, boss, newTape){
   $('rNum').textContent = cur.mode === 'road' ? pad(cur.ans.length, 2) + ' · ' + '♥'.repeat(Math.max(0, cur.lives)) : pad(cur.ans.length, 2) + '/' + pad(total(), 2);
   $('rScore').textContent = pad(cur.score); $('rCombo').textContent = 'X' + cur.combo;
   const stamp = $('rStamp');
-  stamp.textContent = a.pending ? 'Saved' : a.timeout ? '⏱ Time\'s up' : a.tier === 0 ? '✕ No dice ✕' : a.tier === 1 && hit.unchecked ? 'Unchecked' : band ? (band.id >= 5 ? '★ ' + band.n + ' ★' : band.n) : TIERS[a.tier].n;
-  if (band && !a.pending && !a.timeout) stamp.innerHTML = esc(band.n) + '<span class="pips" aria-label="' + band.id + ' of 7">' + '<i></i>'.repeat(band.id) + '</span>';
+  stamp.textContent = a.pending ? 'Saved' : a.timeout ? '⏱ Time\'s up' : a.tier === 0 ? '✕ No dice ✕' : a.tier === 1 && hit.unchecked ? 'Checking' : band ? (band.id >= 5 ? '★ ' + band.n + ' ★' : band.n) : TIERS[a.tier].n;
+  if (band && !a.pending && !a.timeout) stamp.innerHTML = esc(band.n) + '<span class="pips" aria-label="' + (chipIx(band) + 1) + ' of 4">' + '<i></i>'.repeat(chipIx(band) + 1) + '</span>';
   stamp.style.transform = a.tier <= 1 ? 'rotate(3deg)' : 'rotate(-5deg)';
   $('rWord').textContent = a.label;
   const parts = [];
   if (a.tier === 5) parts.push('+12 witty answer' + (boss ? ' × 3 boss' : '') + (cur.mode === 'bonus' ? ' ÷ 2 bonus' : '') + ' · combo kept · ' + (WILD_MAX - (cur.wild || 0)) + ' Wildcard' + (WILD_MAX - (cur.wild || 0) === 1 ? '' : 's') + ' left');
   if (a.tier >= 2 && a.tier < 5) parts.push('+' + (a.ghost ? GHOST_PTS + ' ghost bonus' : TIERS[a.tier].pts) + (prevCombo > 1 ? ' × ' + prevCombo + ' combo' : '') + (boss ? ' × 3 boss' : '') + (cur.mode === 'bonus' ? ' ÷ 2 bonus' : ''));
-  if (a.tier === 1) parts.push(hit.unchecked ? 'Couldn’t check it, so +1 · combo kept' : '+1 · combo reset');
+  if (a.tier === 1) parts.push(hit.unchecked ? 'Not on our list · checked again later · combo kept' : 'Popular pick · combo reset');
   if (a.tier === 0 && !a.pending) parts.push(hit.reason || 'That doesn\'t fit this prompt · combo reset');
   if (a.tier === 5 && hit.reason) parts.push(hit.reason);
   if (a.pending) parts.push('Claude couldn\'t be reached · it will be scored next time you play');
   if (hit.crowd) parts.push('Added by players · ' + hit.said + ' have said it');
   else if (hit.voted) parts.push('Voted in by players');
-  else if (hit.judged) parts.push(hit.ai ? 'Judged by AI' : APP ? 'Not on our list yet' : 'Judged by Claude');
+  else if (hit.judged && !hit.unchecked) parts.push(hit.ai ? 'Judged by AI' : APP ? 'Not on our list yet' : 'Judged by Claude');
   if (hit.wiki && a.tier <= 2) parts.push('Wikipedia links it to “' + hit.wiki.kw + '”');
   if (SUPA && hit.judged && !hit.wild && a.tier <= 2 && vStat(p.id, stem(norm(a.raw))) === 'no') parts.push('Players voted this one not a Wildcard');
   $('rSub').textContent = parts.join(' · ');
@@ -1461,15 +1501,15 @@ function showReveal(p, a, hit, src, prevCombo, boss, newTape){
   if (tw) {
     const wc = a.call ? CALLS[a.call - 1] : null, yn = oneIn(yShare).toLocaleString();
     const T = {
-      hit: () => `<b>✓ Called it</b>You said ${esc(wc.n)} · +${a.cb} bonus`,
-      clever: () => `<b>Too clever</b>You called it ${esc(wc.n)}, but 1 in ${yn} said it too. Everyone had the same clever idea.`,
-      sleeper: () => `<b>Sleeper hit</b>You called it Common. Almost nobody said it.`,
-      rarer: () => `<b>Rarer than you thought</b>You called ${esc(wc.n)}`,
-      commoner: () => `<b>More common than you thought</b>You called ${esc(wc.n)}`,
+      hit: () => `<b>✓ You called ${esc(wc.n)}</b> · +${a.cb}`,
+      clever: () => `<b>Too clever:</b> you called ${esc(wc.n)}, but about 1 in ${yn} said it too`,
+      sleeper: () => `<b>Sleeper hit:</b> you called Common, almost nobody said it`,
+      rarer: () => `<b>Rarer than you thought</b> · you called ${esc(wc.n)}`,
+      commoner: () => `<b>More common than you thought</b> · you called ${esc(wc.n)}`,
       wild: () => `<b>Off the ladder</b>Wildcards skip the rarity call`,
       void: () => `<b>No call</b>It didn't count, so the call doesn't either`
     };
-    const showTw = a.call && a.callRes && T[a.callRes];
+    const showTw = band && a.call && a.callRes && T[a.callRes];
     tw.hidden = !showTw; tw.className = 'twist ' + (a.callRes || ''); tw.innerHTML = showTw ? T[a.callRes]() : '';
   }
   // fact
@@ -1491,17 +1531,17 @@ function showReveal(p, a, hit, src, prevCombo, boss, newTape){
   if (lad) {
     lad.hidden = !band;
     if (band) {
-      const nx = BANDS[band.id] && band.id < 6 ? BANDS[band.id] : null;
-      const est = !(src && src.src === 'crowd');
-      $('rOdds').innerHTML = (band.id >= 4 ? 'Only ' : '') + '<b>1 in ' + oneIn(yShare).toLocaleString() + '</b> ' + (est ? 'people would say this' : 'players said this') + '<small>' + band.line + (est ? ' · estimate' : '') + (cur.mode !== 'road' ? ' · score locked · verdict tomorrow' : '') + '</small>';
-      $('rRungs').innerHTML = BANDS.map(b => `<i class="${b.id === band.id ? 'on' : b.id < band.id ? 'past' : ''}" style="--c:var(--b${b.id})"><span>${b.id === band.id ? '▼' : ''}</span></i>`).join('');
-      $('rNextB').innerHTML = nx ? 'Next up · <b>' + nx.n + '</b> · under ' + nx.max + '%' + (nx.id >= 4 ? ' · +' + BAND_PTS[nx.id] : '') : band.id === 6 ? 'Next up · <b>Ghost answer</b> · under 0.5% of 100+ players · +' + GHOST_PTS : 'Top of the ladder';
+      const est = !(src && src.src === 'crowd'), ci = chipIx(band);
+      $('rOdds').innerHTML = (est ? 'About ' : '') + '1 in ' + oneIn(yShare).toLocaleString() + ' ' + (est ? 'say ' : 'players said ') + esc(a.label) + '<small>' + (est ? 'Our estimate · ' + (c ? c.n : 0) + ' answer' + ((c ? c.n : 0) === 1 ? '' : 's') + ' so far · real counts from ' + CROWD_MIN : 'From ' + c.n + ' real answers') + (cur.mode !== 'road' ? ' · verdict tomorrow' : '') + '</small>';
+      $('rRungs').innerHTML = CHIP.map((id, j) => `<i class="${j === ci ? 'on' : ''}${j === 3 ? ' dk' : ''}" style="--c:var(--b${id})"><span>${esc(BANDS[id - 1].n)}</span><b>+${CHIP_PTS[j]}</b></i>`).join('');
       const cand = [];
-      for (let t = a.tier + 1; t <= 3; t++) (p.a[t - 1] || []).forEach(x => { const k = norm(first(x)); const v = useCrowd ? share(k) : (share(k) || TYPICAL[t]); if (k !== a.key && v > 0 && v < yShare) cand.push({l:first(x), v}); });
-      const up = cand.sort((x, y) => y.v - x.v).slice(0, 2).map(c => `${esc(c.l)} <span>${c.v < 1 ? '<1' : Math.round(c.v)}%</span>`);
-      $('rCould').innerHTML = up.length ? 'Could’ve been · ' + up.join(' · ') : '';
+      for (let t = Math.max(2, a.tier + 1); t <= 4; t++) (p.a[t - 1] || []).forEach(x => { const k = norm(first(x)); if (k !== a.key) cand.push(first(x)); });
+      $('rCould').innerHTML = cand.length && a.tier < 4 ? 'Rarer route: <b>' + esc(cand[0]) + '</b>' : '';
     }
   }
+  const det = $('rDet'), mb = $('rMoreB');
+  if (det) { det.hidden = !!band || !!hit.unchecked; $('rDetX').hidden = !band; mb.hidden = !band; mb.textContent = 'More: full breakdown ▾'; }
+  const un = $('rUnch'); if (un) un.hidden = !hit.unchecked;
   const found = new Set(S.tapes.filter(t => t.pid === p.id).map(t => norm(t.w)));
   const hidden = (p.a[3] || []).filter(x => !found.has(norm(first(x)))).length;
   $('rMore').innerHTML = (a.tier < 4 || a.tier === 5) && hidden ? `<span style="background:var(--foil);padding:2px 8px;border-radius:10px;color:var(--ink)">${hidden} Uncharted answers still hidden here</span>` : '';
@@ -1525,8 +1565,8 @@ function showReveal(p, a, hit, src, prevCombo, boss, newTape){
   const land = () => {
   fx();
   if (hit.wiki && !cb.hidden) { flit('fR', 'wow', 'Ooh, sideways! Wildcard?', true); return; }
-  const mood = a.pending ? 'think' : a.timeout ? 'oops' : ['oops', 'meh', 'happy', 'happy', 'wow', 'smug'][a.tier];
-  let pool = a.pending ? 'pending' : a.timeout ? 'timeup' : hit.limit ? 'wildlimit' : ['nodice', 'beaten', 'side', 'backroad', 'uncharted', 'wild'][a.tier];
+  const mood = a.pending || hit.unchecked ? 'think' : a.timeout ? 'oops' : ['oops', 'meh', 'happy', 'happy', 'wow', 'smug'][a.tier];
+  let pool = a.pending || hit.unchecked ? 'pending' : a.timeout ? 'timeup' : hit.limit ? 'wildlimit' : ['nodice', 'beaten', 'side', 'backroad', 'uncharted', 'wild'][a.tier];
   if (a.tier >= 2 && a.tier < 5 && prevCombo === 2 && cur.combo === 3) pool = 'combo';
   if (cres === 'hit') pool = 'called'; else if (cres === 'clever') pool = 'clever'; else if (cres === 'sleeper') pool = 'sleeper';
   let line = pick(pool); if (a.tier === 4 && Math.random() < .5 && !cres) line = VOICE[stageOf()];
@@ -1536,6 +1576,7 @@ function showReveal(p, a, hit, src, prevCombo, boss, newTape){
   else land();
 }
 $('rClaim') && $('rClaim').addEventListener('click', claimWild);
+$('rMoreB') && $('rMoreB').addEventListener('click', () => { const d = $('rDet'); d.hidden = !d.hidden; $('rMoreB').textContent = d.hidden ? 'More: full breakdown ▾' : 'Less ▴'; if (!d.hidden) d.scrollIntoView({block:'nearest', behavior:RM ? 'auto' : 'smooth'}); });
 $('rNext').addEventListener('click', () => {
   if (cur.mode === 'road') { if (cur.lives <= 0) return endRoad(); return openPrompt(false); }
   if (cur.ans.length >= total()) return endRun();
@@ -1568,21 +1609,21 @@ function showTally(){
   $('yNo').textContent = 'No.' + TODAY;
   const t = new Date(r.ended || Date.now()); $('yTime').textContent = t.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
   $('yCount').textContent = r.ans.length + '/7';
-  const base = r.ans.reduce((s, a) => s + TIERS[a.tier].pts * (a.pending ? 0 : 1), 0);
+  const base = r.ans.reduce((s, a) => s + TIERS[a.tier].pts * (a.pending || a.u ? 0 : 1), 0);
   const q = S.quests[DK] || {}; const qxp = Object.keys(q).reduce((s, id) => s + (QT[id] ? QT[id].xp : 0), 0);
   const cpts = r.ans.reduce((s, a) => s + (a.cb || 0), 0), cn = r.ans.filter(a => a.call && a.callRes && !['wild', 'void'].includes(a.callRes)).length, ch = r.ans.filter(a => a.callRes === 'hit').length;
   $('yCard').innerHTML = [['Rarity', base], ['Combo + boss bonus', '+' + Math.max(0, r.score - base - cpts)], ...(cn ? [['Rarity calls', ch + '/' + cn + ' right · +' + cpts]] : []), ['Quests done', Object.keys(q).length + ' · +' + qxp + ' xp'], ...(b ? [['Bonus round', '+' + b.score + (b.done ? '' : ' (in progress)')]] : [])].map(([l, v]) => `<div class="row"><span class="lab">${l}</span><span style="font:500 14px var(--M)">${v}</span></div>`).join('') +
-    `<div class="row" style="padding-top:10px;border:0"><span class="disp" style="font-size:28px">Total</span><span class="disp" style="font-size:42px;background:var(--foil);padding:4px 8px 0;border-radius:8px">${pad(r.score)}</span></div><div class="strip">${r.ans.map(a => `<i style="background:${TIERS[a.tier].c}"></i>`).join('')}</div><p class="lab" style="margin-top:6px">Your run in colour · best ever ${pad(S.best)}</p><p class="lab vteaser">◐ Your answers settle overnight · see the verdict tomorrow</p>`;
+    `<div class="row" style="padding-top:10px;border:0"><span class="disp" style="font-size:28px">Total</span><span class="disp" style="font-size:42px;background:var(--foil);padding:4px 8px 0;border-radius:8px">${pad(r.score)}</span></div><p class="lab" style="margin-top:6px">Best ever ${pad(S.best)}</p><p class="lab vteaser">◐ Your answers settle overnight · see the verdict tomorrow</p>`;
   const nt = S.tapes.filter(tp => tp.d === TODAY);
   $('yTapes').innerHTML = nt.length ? `<div style="display:flex;gap:12px;align-items:center">${tapeSvg(nt[nt.length - 1].w, B[nt[nt.length - 1].pid].t, nt[nt.length - 1].tier, false, 110)}<div><p class="lab"><span style="background:var(--foil);padding:2px 8px;border-radius:10px">${nt.length} new tape${nt.length > 1 ? 's' : ''} today</span></p><p class="disp" style="font-size:20px;margin-top:4px">${esc(nt.slice(-3).map(x => x.w).join(' · '))}${nt.length > 3 ? ' +' + (nt.length - 3) : ''}</p></div></div>` : '<p class="lab">No new tapes today. Back road or Uncharted answers become tapes.</p>';
   const tom = B[daySet(TODAY + 1)[0]];
   $('yTNo').textContent = 'No.' + (TODAY + 1); $('yTom').textContent = tom.t;
   const tick = () => { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) - n; const h = Math.floor(m / 36e5), mi = Math.floor(m % 36e5 / 6e4), s = Math.floor(m % 6e4 / 1e3); $('yCount2').textContent = [h, mi, s].map(x => String(x).padStart(2, '0')).join(':'); };
   tick(); clearInterval(cdT); cdT = setInterval(() => { if ($('tally').classList.contains('on')) tick(); else clearInterval(cdT); }, 1000);
-  $('yJudge').hidden = true;
-  if (SUPA) judgeCount().then(n => { if (!n || !$('tally').classList.contains('on')) return; $('yJudge').hidden = false; $('yJudgeN').textContent = n + ' Wildcard' + (n > 1 ? 's' : '') + ' waiting'; });
+  $('yJudge').hidden = true;   // judging other players' Wildcards lives in the Quest log now
+  $('yShareP').textContent = shareText(r);
   $('yBonus').disabled = !!(b && b.done);
-  $('yBonus').textContent = b && b.done ? 'Bonus played' : b && b.ans.length ? '▶︎ Continue bonus' : '▶︎ Bonus round';
+  $('yBonus').textContent = b && b.done ? 'Bonus played' : b && b.ans.length ? 'Continue bonus round' : 'Bonus round';
   const clean = r.ans.every(a => a.tier >= 2);
   flit('fY', clean ? 'love' : 'happy', pick(clean ? 'clean' : 'tally'), true);
   $('yHead').innerHTML = r.ans.every(a => a.tier >= 2) ? 'CLEAN<br><span class="hl" style="background:var(--teal)">RUN</span>' : 'RUN<br><span class="hl" style="background:var(--apri)">CLEAR</span>';
@@ -1595,11 +1636,14 @@ $('jgNo').addEventListener('click', () => castVote(false));
 $('jgSkip').addEventListener('click', () => { JI++; renderJudge(); });
 $('jgHome').addEventListener('click', () => $('jgBack').click());
 $('yHome').addEventListener('click', () => { renderTitle(); show('title'); });
+const GAME_URL = 'https://sohailsharma.github.io/Rewire/';
+const shareText = r => `REWIRE No.${TODAY} · ${pad(r.score)} pts\n${r.ans.map(a => a.u ? '❔' : TIERS[a.tier].sq).join('')}\nCan you say what nobody else would?\n${APP ? location.href.split('#')[0].split('?')[0] : GAME_URL}`;
 $('yShare').addEventListener('click', async () => {
   const r = runToday(); if (!r) return;
-  const txt = `REWIRE No.${TODAY} · ${r.score} pts\n${r.ans.map(a => TIERS[a.tier].sq).join('')}\nSay what nobody else would.`;
-  try { await navigator.clipboard.writeText(txt); toast('Result copied'); }
-  catch (e) { sheet(`<p class="lab">Copy this</p><textarea readonly style="width:100%;height:110px;margin-top:8px;font:14px var(--M);padding:10px;border:1.5px solid var(--ink);border-radius:12px;background:#fff8">${esc(txt)}</textarea><button class="btn sm alt" id="shOk" style="margin-top:12px">Done</button>`); $('shOk').onclick = closeSheet; }
+  const txt = shareText(r);
+  if (navigator.share) { try { await navigator.share({text:txt}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(txt); toast('Copied · paste it to a friend'); }
+  catch (e) { sheet(`<p class="lab">Copy this</p><textarea readonly style="width:100%;height:130px;margin-top:8px;font:14px var(--M);padding:10px;border:1.5px solid var(--ink);border-radius:12px;background:#fff8">${esc(txt)}</textarea><button class="btn sm alt" id="shOk" style="margin-top:12px">Done</button>`); $('shOk').onclick = closeSheet; }
 });
 
 /* ---------- overnight verdict: yesterday's answers against the final counts (the score stays locked) ---------- */
@@ -1619,7 +1663,7 @@ async function verdictCheck(){
     list.forEach(a => {
       const c = crowd[a.pid]; if (!c || c.n < CROWD_MIN) return;
       const k = a.ck || a.key, cnt = Math.max(1, c.k[k] || c.k[stem(k)] || 0), share = 100 * cnt / c.n;
-      const was = BANDS[(a.b || bandOf(a, a.sh != null ? a.sh : TYPICAL[a.tier]).id) - 1], now = settle(share, c.n);
+      const was = tb(BANDS[(a.b || bandOf(a, a.sh != null ? a.sh : TYPICAL[a.tier]).id) - 1]), now = tb(settle(share, c.n));
       rows.push({a, was, now, share, n:c.n, more:a.n ? Math.max(0, c.n - a.n) : 0});
     });
     if (!rows.length) return;
