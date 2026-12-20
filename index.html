@@ -1131,32 +1131,41 @@ function shake(el){ el.classList.remove('shake'); el.offsetWidth; el.classList.a
 async function unknown(raw){
   const p = B[cur.pids[cur.ans.length % cur.pids.length]], n = norm(raw);
   const J = (S.judged[p.id] || {})[n];
-  const wildHit = W => ({tier:5, key:norm(W.canonical || raw), label:W.canonical || raw, fact:W.fact, reason:W.reason, judged:true, wild:true});
+  const wildHit = W => ({tier:5, key:norm(W.canonical || raw), label:W.canonical || raw, fact:W.fact, reason:W.reason, judged:true, wild:true, ai:W.ai});
   if (SUPA) {
     const sk = stem(n), st = vStat(p.id, sk);
     if (st === 'yes') return finalize({tier:5, key:n, label:raw.trim().toLowerCase(), reason:'Players voted it clever', judged:true, wild:true, voted:true}, raw);
     const ck = crowdKnown(p, raw);
     if (ck && !(J && J.wild)) return finalize({tier:2, key:n, label:raw.trim().toLowerCase(), crowd:true, said:ck.n}, raw);
   }
-  if (J) return J.valid ? finalize({tier:J.tier, key:norm(J.canonical || raw), label:J.canonical || raw, fact:J.fact, judged:true, wiki:J.wiki, unchecked:J.unchecked}, raw) : J.wild ? finalize(wildHit(J), raw) : finalize({tier:0, key:n, label:raw, reason:J.reason}, raw);
+  if (J) return J.valid ? finalize({tier:J.tier, key:norm(J.canonical || raw), label:J.canonical || raw, fact:J.fact, judged:true, wiki:J.wiki, unchecked:J.unchecked, ai:J.ai}, raw) : J.wild ? finalize(wildHit(J), raw) : finalize({tier:0, key:n, label:raw, reason:J.reason}, raw);
   stopTimer(); flit('fP', 'think');
   busy = true; $('pLock').disabled = true; $('pLock').textContent = 'Scanning…';
-  $('pNote').textContent = APP ? 'Not on the known list · checking it' : 'Not on the known list · Claude is checking it';
+  $('pNote').textContent = APP ? (SUPA ? 'Not on the known list · the AI judge is checking it' : 'Not on the known list · checking it') : 'Not on the known list · Claude is checking it';
   let v = null;
   try { v = await judge(p, raw); } catch (e) { v = null; console.warn('judge', e); }
-  if (APP && v && v.valid) { $('pNote').textContent = 'Not on the known list · checking Wikipedia'; try { v.wiki = await wikiLink(p, raw); } catch (e) { v.wiki = null; } if (!v.wiki) { v.tier = 1; v.unchecked = true; } }
+  if (APP && v && v.valid && !v.ai) { $('pNote').textContent = 'Not on the known list · checking Wikipedia'; try { v.wiki = await wikiLink(p, raw); } catch (e) { v.wiki = null; } if (!v.wiki) { v.tier = 1; v.unchecked = true; } }
   busy = false;
   if (v && typeof v.valid === 'boolean') {
     const t = Math.min(4, Math.max(1, Math.round(+v.tier || 3)));
-    (S.judged[p.id] || (S.judged[p.id] = {}))[n] = {valid:v.valid, wild:!v.valid && !!v.wildcard, tier:t, canonical:String(v.canonical || raw).slice(0, 40), reason:String(v.reason || '').slice(0, 140), fact:String(v.fact || '').slice(0, 180), wiki:v.wiki || null, unchecked:!!v.unchecked};
+    (S.judged[p.id] || (S.judged[p.id] = {}))[n] = {valid:v.valid, wild:!v.valid && !!v.wildcard, tier:t, canonical:String(v.canonical || raw).slice(0, 40), reason:String(v.reason || '').slice(0, 140), fact:String(v.fact || '').slice(0, 180), wiki:v.wiki || null, unchecked:!!v.unchecked, ai:!!v.ai};
     const J2 = S.judged[p.id][n];
-    return J2.valid ? finalize({tier:J2.tier, key:norm(J2.canonical), label:J2.canonical, fact:J2.fact, judged:true, wiki:J2.wiki, unchecked:J2.unchecked}, raw) : J2.wild ? finalize(wildHit(J2), raw) : finalize({tier:0, key:n, label:raw, reason:J2.reason}, raw);
+    return J2.valid ? finalize({tier:J2.tier, key:norm(J2.canonical), label:J2.canonical, fact:J2.fact, judged:true, wiki:J2.wiki, unchecked:J2.unchecked, ai:J2.ai}, raw) : J2.wild ? finalize(wildHit(J2), raw) : finalize({tier:0, key:n, label:raw, reason:J2.reason}, raw);
   }
   finalize({tier:0, key:n, label:raw, pending:true}, raw);
 }
 let SAMPLE;
 async function judge(p, raw){
-  if (APP) return offlineJudge(raw);
+  if (APP) {
+    if (SUPA && navigator.onLine !== false) {   // free AI judge (Supabase function + Gemini); falls back to the offline check
+      try {
+        const known = p.a.map((g, i) => TIERS[i + 1].n + ': ' + g.slice(0, 8).map(first).join(', ')).join('\n');
+        const r = await withTimeout(fetch(SUPA.url.replace(/\/+$/, '') + '/functions/v1/judge', {method:'POST', headers:{apikey:SUPA.key, 'Content-Type':'application/json'}, body:JSON.stringify({pid:p.id, prompt:p.t, rule:p.h || '', known, answer:raw.slice(0, 40), dev:devId()})}), 9000);
+        if (r.ok) { const v = await r.json(); if (v && typeof v.valid === 'boolean') return Object.assign(v, {ai:true}); }
+      } catch (e) { console.warn('ai judge', e); }
+    }
+    return offlineJudge(raw);
+  }
   SAMPLE = SAMPLE || await withTimeout(claude.use('sample'), 4000).catch(() => null);
   if (!SAMPLE) throw new Error('no sample');
   const known = p.a.map((g, i) => TIERS[i + 1].n + ': ' + g.slice(0, 8).map(first).join(', ')).join('\n');
@@ -1219,7 +1228,7 @@ function finalize(hit, raw){
 }
 /* app version: no Claude judge, so the player can claim a clever off-list answer as a Wildcard (honour system, same cap) */
 let lastRev = null;
-function canClaim(r){ return APP && r && r.hit.judged && !r.hit.wild && !r.a.timeout && !r.a.pending && r.a.tier <= 2 && (cur.wild || 0) < WILD_MAX && !(SUPA && vStat(r.p.id, stem(norm(r.a.raw))) === 'no'); }
+function canClaim(r){ return APP && r && r.hit.judged && !r.hit.wild && !r.a.timeout && !r.a.pending && r.a.tier <= 2 && !(r.hit.ai && r.a.tier === 0) && (cur.wild || 0) < WILD_MAX && !(SUPA && vStat(r.p.id, stem(norm(r.a.raw))) === 'no'); }
 function claimWild(){
   const r = lastRev; if (!canClaim(r)) return;
   const {p, a, boss} = r;
@@ -1260,7 +1269,7 @@ function showReveal(p, a, hit, src, prevCombo, boss, newTape){
   if (a.pending) parts.push('Claude couldn\'t be reached · it will be scored next time you play');
   if (hit.crowd) parts.push('Added by players · ' + hit.said + ' have said it');
   else if (hit.voted) parts.push('Voted in by players');
-  else if (hit.judged) parts.push(APP ? 'Not on our list yet' : 'Judged by Claude');
+  else if (hit.judged) parts.push(hit.ai ? 'Judged by AI' : APP ? 'Not on our list yet' : 'Judged by Claude');
   if (hit.wiki && a.tier <= 2) parts.push('Wikipedia links it to “' + hit.wiki.kw + '”');
   if (SUPA && hit.judged && !hit.wild && a.tier <= 2 && vStat(p.id, stem(norm(a.raw))) === 'no') parts.push('Players voted this one not a Wildcard');
   $('rSub').textContent = parts.join(' · ');
@@ -1569,7 +1578,7 @@ function settings(){
   <label class="row" style="min-height:44px"><span>Relaxed mode · no timer</span><input type="checkbox" id="setRelax" ${S.relaxed ? 'checked' : ''} style="width:22px;height:22px"></label>
   <label class="row" style="min-height:44px"><span>Kitsu's chatter</span><input type="checkbox" id="setChat" ${S.chat ? 'checked' : ''} style="width:22px;height:22px"></label>
   <div class="card" style="margin-top:12px">${APP ? `<p class="lab"><b>Where progress is saved</b>On this phone, in the app. Back it up now and then.</p>
-  <p class="lab" style="margin-top:10px"><b>Answers not on the list</b>Answers we can't check score +1 and keep your combo. They count as a Side road if Wikipedia links them to the prompt (you're also offered a Wildcard) or once 3+ players give them.</p>
+  <p class="lab" style="margin-top:10px"><b>Answers not on the list</b>${SUPA ? 'A free AI judge checks them, and spots witty Wildcards. If it can’t be reached: ' : ''}answers we can't check score +1 and keep your combo. They count as a Side road if Wikipedia links them to the prompt (you're also offered a Wildcard) or once 3+ players give them.</p>
   ${SUPA ? `<p class="lab" style="margin-top:10px"><b>Players' answers</b>Your first answer to each prompt is shared as an anonymous count (no name or account), so rarity comes from real answers once ${CROWD_MIN}+ players answer a prompt. Answers ${CROWD_KNOWN}+ players give join the list. Wildcards you claim are voted on by other players. Players so far: ${players}.</p>` : `<p class="lab" style="margin-top:10px"><b>Rarity</b>Uses our built-in estimates.</p>`}` : `<p class="lab"><b>Where progress is saved</b>${synced ? 'Your Claude account · works on any device' : 'This browser only · connect to save to your account'}</p>
   <p class="lab" style="margin-top:10px"><b>Real rarity data</b>Your first answer to each prompt is shared as an anonymous count, so rarity can come from real answers once ${CROWD_MIN}+ people answer a prompt. Players so far: ${players}.</p>
   <p class="lab" style="margin-top:10px"><b>Claude judge</b>Answers not on the list are checked by Claude. If Claude can't be reached, they're saved and scored later.</p>`}</div>
