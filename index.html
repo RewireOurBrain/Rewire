@@ -373,6 +373,27 @@ body:has(#splash) #fT .bub{opacity:0}#fT .bub{transition:opacity .3s}
 @keyframes bdout{40%{transform:scale(1.08)}100%{transform:scale(0);opacity:0}}
 @keyframes hkbg{0%{background:rgba(246,241,233,0)}4%,92%{background:rgba(246,241,233,.94)}100%{background:rgba(246,241,233,0)}}
 @media (prefers-reduced-motion:reduce){#hook{animation:none;background:rgba(246,241,233,.94)}.hk-t span.c,.hk-s{animation:hkfade .3s ease-out both!important}@keyframes hkfade{from{opacity:0}}}
+/* v32: names and leaderboard */
+.lnk{text-decoration:underline;min-height:32px;padding:0}
+.lbStrip{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:12px;padding:9px 14px;border:1.5px solid var(--ink);border-radius:14px;background:var(--teal);min-height:58px}
+.lbStrip .disp{font-size:28px;flex:none;line-height:1;text-transform:none}.lsM{flex:1}.lsM b{opacity:1;display:block}.lsM span{display:block;font:600 14px/1.3 var(--T);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#title.two .wknd{margin-top:8px;padding:8px 12px}#title.two .lbStrip{margin-top:10px;min-height:52px;padding:6px 14px}#title.two #tLogo{font-size:clamp(60px,min(26vw,13vh),120px)}#title.two .wkT{margin-top:2px}#title.two .bc{display:none}#title.two>div:last-child{padding-top:8px!important}
+.bTabs{display:grid;grid-template-columns:1fr 1fr;margin-top:16px;border:1.5px solid var(--ink);border-radius:12px;overflow:hidden}
+.bTabs button{min-height:44px;font:600 15px var(--T)}.bTabs button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.lbl{list-style:none;padding:0;margin-top:6px}
+.lbr{display:grid;grid-template-columns:34px 46px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px;border-bottom:1.5px solid var(--ink)}
+.lbp{font-size:22px;text-align:center}.lbs{font-size:26px}
+.lbk{display:block;width:46px;height:44px;overflow:hidden}.lbk img{display:block;width:66px;height:66px;margin:-22px 0 0 -10px;image-rendering:pixelated}
+.lbn b{display:block;font:600 17px/1.2 var(--T);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbn em{font:500 11px var(--M);text-transform:uppercase}
+.lbr.top{background:var(--mus)}.lbr.me{background:var(--apri)}
+.lbgap{text-align:center;padding:4px}
+.nmI{width:100%;font:400 30px/1.1 var(--D);padding:12px 14px;margin-top:8px;border:1.5px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink)}.nmI::placeholder{color:#2b272466}
+.sheet:has(.nmI){place-items:start center}.sheet:has(.nmI)>div{border-radius:0 0 22px 22px;border-top:0;border-bottom:1.5px solid var(--ink);padding-top:calc(22px + env(safe-area-inset-top))}
+.sheet>div{max-height:100dvh;overflow:auto}
+.codeB{font:500 25px/1.2 var(--M);text-align:center;letter-spacing:.02em;background:#fff;border:1.5px dashed var(--ink);border-radius:14px;padding:16px 8px;margin:14px 0;user-select:all;-webkit-user-select:all;white-space:nowrap}
+.ypl{display:flex;align-items:center;gap:14px;margin:8px 0 14px}.ypl .disp{font-size:44px;text-transform:none;line-height:1}.ypl p{font:600 15px/1.4 var(--T)}
+#yPlace .btn,#board .deep .btn{color:var(--ink)}
+#rAsk{color:var(--ink);background:var(--paper)}#rAsk small{display:block;font:500 13px/1.3 var(--T);text-transform:none;margin-top:4px}
 </style>
 </head>
 <body>
@@ -381,7 +402,7 @@ body:has(#splash) #fT .bub{opacity:0}#fT .bub{transition:opacity .3s}
 <section class="scr on" id="title">
  <div class="cross" style="left:16px;top:16px"></div><div class="cross" style="right:16px;top:16px"></div>
  <div class="dots" style="margin:4px 0 0 34px"><i style="background:var(--ink)"></i><i style="background:var(--apri)"></i><i style="background:var(--teal)"></i><i style="background:var(--mus)"></i></div>
- <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:18px" class="lab"><div><b>Game</b>Rewire</div><div><b>Run</b><span id="tNo">No.—</span></div><div><b>Players</b><span id="tPlayers">You</span></div><div><b>Streak</b><span id="tStreak">0 days</span></div></div>
+ <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:18px" class="lab"><div><b id="tMeL">Game</b><span id="tMe" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Rewire</span></div><div><b>Run</b><span id="tNo">No.—</span></div><div><b>Players</b><span id="tPlayers">You</span></div><div><b>Streak</b><span id="tStreak">0 days</span></div></div>
  <p class="disp" id="tLogo" style="margin-top:8px">RE<br><span class="hl" style="background:var(--apri)">WIRE</span></p>
  <div class="tmid">
   <div class="tinfo"><div class="lab" id="tBlurb"><b>Today</b>7 prompts.<br>Type your own answer.<br>Rarer answer,<br>bigger score.</div>
@@ -389,6 +410,7 @@ body:has(#splash) #fT .bub{opacity:0}#fT .bub{transition:opacity .3s}
   <div class="flit" id="fT" data-keep="6000"><div class="bub" hidden></div><span class="crop tcrop"><img alt="Kitsu, your fox buddy" width="176" height="176"></span><p class="lab" id="tFlitN" style="text-align:center;margin-top:4px;white-space:nowrap"></p></div>
  </div>
  <button class="btn" id="tStart" style="margin-top:14px">▶︎ Start run</button>
+ <button class="lbStrip" id="tBoard" hidden><span class="disp" id="lsN">★</span><span class="lsM"><b class="lab" id="lsT">Leaderboard</b><span id="lsS"></span></span><span class="px" aria-hidden="true">▶︎</span></button>
  <div class="menu3"><button id="tRoad">Open road ∞</button><button id="tTapes">Mixtapes</button><button id="tWard">Wardrobe</button><button id="tQuests" style="background:var(--mus)">Quest log</button></div>
  <div class="wknd off" id="tWknd"><div class="wkL"><p class="cap">— Weekend · <span id="wkT">Jam</span></p><p id="wkS" class="wkS"></p></div><button id="wkB" hidden>Play</button></div>
  <div style="margin-top:auto;padding-top:12px;text-align:center"><div class="bc" id="tBc"></div><p class="lab" style="margin-top:4px">Poster No <span id="tNo2">—</span> · <button id="tSet" class="lab" style="text-decoration:underline">Settings</button></p></div>
@@ -441,7 +463,7 @@ body:has(#splash) #fT .bub{opacity:0}#fT .bub{transition:opacity .3s}
  <p class="disp" id="rWord"></p>
  <div class="row" style="margin-top:10px;align-items:flex-end"><p class="lab" id="rSub"></p><p class="px" id="rPts" style="font-size:26px;white-space:nowrap"></p></div>
  <div class="ladder" id="rLadder" hidden><p id="rOdds"></p><div class="rungs chips" id="rRungs"></div><p class="twist" id="rTwist" hidden></p><p class="could" id="rCould"></p><button type="button" class="lab moreb" id="rMoreB">More: full breakdown ▾</button></div>
- <div class="card unch" id="rUnch" hidden><p class="disp" style="font-size:22px;line-height:1.15">We couldn't check this one yet</p><p style="font:600 15px/1.4 var(--T);margin-top:8px">It scores 0 for now. If the AI judge says it fits, you get its points next time you open Rewire, however rare it is.</p><p class="lab" style="margin-top:10px">Wrong answers can't score</p></div>
+ <div class="card unch" id="rUnch" hidden><p class="disp" style="font-size:22px;line-height:1.15">We couldn't check this one yet</p><p style="font:600 15px/1.4 var(--T);margin-top:8px">The AI judge is busy. We’re asking it again while you play. If your answer fits, its points land by themselves.</p><p class="lab" style="margin-top:10px">Wrong answers can't score</p></div>
  <div class="card" id="rDet" style="margin-top:12px;color:var(--ink);background:var(--paper)">
   <p id="rFact" style="font:600 15px/1.4 var(--T)"></p>
   <div id="rDetX">
@@ -452,6 +474,7 @@ body:has(#splash) #fT .bub{opacity:0}#fT .bub{transition:opacity .3s}
  </div>
  <div id="rQuest" style="margin-top:12px"></div>
  <button class="btn sm" id="rClaim" hidden style="margin-top:12px;background:var(--mus);color:var(--ink)">✦ That was clever</button>
+ <button class="btn sm alt" id="rAsk" hidden style="margin:12px 0"></button>
  <button class="btn alt" id="rNext" style="margin-top:auto">▶︎ Next prompt</button>
 </section>
 
@@ -461,6 +484,7 @@ body:has(#splash) #fT .bub{opacity:0}#fT .bub{transition:opacity .3s}
  <p class="disp" id="yHead" style="font-size:clamp(64px,22vw,90px);margin-top:30px">RUN<br><span class="hl" style="background:var(--apri)">CLEAR</span></p>
  <div class="lab" style="display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px"><div><b>Run</b><span id="yNo"></span></div><div><b>Time</b><span id="yTime"></span></div><div><b>Prompts</b><span id="yCount"></span></div></div>
  <div class="card lines" style="margin-top:14px" id="yCard"></div>
+ <div class="deep" id="yPlace" hidden style="margin-top:12px"></div>
  <div id="yTapes" style="margin-top:12px"></div>
  <div class="deep" style="margin-top:12px"><div class="row"><span class="lab" style="color:var(--mus)">Tomorrow · <span id="yTNo"></span></span><span class="px" id="yCount2" style="font-size:14px;color:var(--teal)"></span></div><p id="yTom" style="font:600 15px/1.4 var(--T);margin-top:6px"></p></div>
  <button class="jgEntry" id="yJudge" hidden><span class="lab">— Players' Wildcards</span><span class="disp" id="yJudgeN" style="font-size:20px">Wildcards waiting</span><span class="lab">Clever or cop-out? Vote · +2 xp each</span><b class="px">▶</b></button>
@@ -468,10 +492,21 @@ body:has(#splash) #fT .bub{opacity:0}#fT .bub{transition:opacity .3s}
  <button class="lab" id="yHome" style="margin-top:12px;text-decoration:underline;align-self:center">Back to title</button>
 </section>
 
+<section class="scr" id="board">
+ <div class="row lab"><button id="bBack" class="lab">◀ Back</button><span id="bCount"></span></div>
+ <p class="disp" style="font-size:clamp(46px,14.5vw,62px);margin-top:18px">LEADER<br><span class="hl" style="background:var(--mus)">BOARD</span></p>
+ <div class="bTabs"><button id="bWeek" aria-pressed="true">This week</button><button id="bAll" aria-pressed="false">All time</button></div>
+ <ol class="lbl" id="bList"></ol>
+ <div class="deep" style="margin-top:16px"><p class="disp" id="bGapT" style="font-size:24px;line-height:1.05"></p><p id="bGapS" style="font:500 15px/1.4 var(--T);margin:8px 0 14px"></p><button class="btn sm" id="bGo">▶︎ Start run</button></div>
+ <button class="btn sm alt" id="bInv" style="margin-top:12px">↗ Invite a friend</button>
+ <p style="font:500 13px/1.45 var(--T);margin-top:14px">Your daily run counts in full, plus the bonus round and Weekend Jam. Open road counts half, and each answer counts once, so repeats don’t score. The week restarts on Monday.</p>
+ <p class="lab" id="bUpd" style="margin-top:auto;padding-top:12px;text-align:center"></p>
+</section>
+
 <section class="scr" id="judge">
  <div class="row lab"><button id="jgBack" class="lab">◀ Back</button><span>Players' Wildcards</span><span id="jgCount"></span></div>
- <div style="position:relative"><p class="disp" style="font-size:52px;margin-top:18px">CLEVER<br><span class="hl" style="background:var(--mus)">OR NOT?</span></p><div class="flit" id="fJ"><img alt="" width="96" height="96"></div></div>
- <p class="lab" style="margin-top:10px">Other players claimed these off-list answers as Wildcards. Three votes decide each one. Answers the crowd backs count as Wildcards for everyone.</p>
+ <div style="position:relative"><p class="disp" id="jgHead" style="font-size:52px;margin-top:18px">CLEVER<br><span class="hl" style="background:var(--mus)">OR NOT?</span></p><div class="flit" id="fJ"><img alt="" width="96" height="96"></div></div>
+ <p class="lab" id="jgIntro" style="margin-top:10px">Other players claimed these off-list answers as Wildcards. Three votes decide each one. Answers the crowd backs count as Wildcards for everyone.</p>
  <p class="lab" id="jgNote" style="margin-top:10px"></p>
  <div id="jgCard" hidden>
   <div class="deep" style="margin-top:14px;position:relative"><p class="lab" style="color:var(--mus)">— The prompt</p><div class="crt"><p class="disp" id="jgPrompt" style="font-size:clamp(20px,6.4vw,28px);color:var(--ink)"></p></div>
@@ -479,7 +514,7 @@ body:has(#splash) #fT .bub{opacity:0}#fT .bub{transition:opacity .3s}
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px"><button class="btn sm" id="jgYes" style="background:var(--mus)">✦ Clever</button><button class="btn sm alt" id="jgNo">✕ Nah</button></div>
   <button class="lab" id="jgSkip" style="margin-top:12px;text-decoration:underline;display:block;margin-inline:auto">Not sure · skip</button>
  </div>
- <div id="jgDone" hidden class="card" style="margin-top:16px;text-align:center"><p class="disp" id="jgDoneT" style="font-size:24px"></p><button class="btn sm alt" id="jgHome" style="margin-top:12px">Done</button></div>
+ <div id="jgDone" hidden class="card" style="margin-top:16px;text-align:center"><p class="disp" id="jgDoneT" style="font-size:24px;line-height:1.1"></p><p id="jgDoneS" style="font:600 15px/1.4 var(--T);margin-top:8px"></p><button class="btn sm alt" id="jgHome" style="margin-top:12px">Done</button></div>
 </section>
 
 <section class="scr" id="tapes">
@@ -772,7 +807,7 @@ function tvGlitch(now){ clearTimeout(tvT); const el = document.querySelector('#p
   const go = () => { if (!$('play').classList.contains('on')) return; el.classList.remove('glitch'); void el.offsetWidth; el.classList.add('glitch'); setTimeout(() => el.classList.remove('glitch'), 650); tvT = setTimeout(go, 5000 + Math.random() * 6000); };
   tvT = setTimeout(go, now ? 260 : 5000 + Math.random() * 6000); }
 /* ---------- state ---------- */
-const fresh = () => ({v:1, t:0, xp:0, best:0, streak:0, lastDay:null, runs:{}, tapes:[], judged:{}, pending:[], quests:{}, weekly:{}, picks:{}, sound:true, music:true, relaxed:false, chat:true, haptic:true, road:{best:0}, ward:{own:[], wear:[], fresh:[]}, recapW:-1, jam:{}});
+const fresh = () => ({v:1, t:0, xp:0, best:0, streak:0, lastDay:null, runs:{}, tapes:[], judged:{}, pending:[], quests:{}, weekly:{}, picks:{}, sound:true, music:true, relaxed:false, chat:true, haptic:true, road:{best:0}, ward:{own:[], wear:[], fresh:[]}, recapW:-1, jam:{}, lb:{}, rk:{}, me:null});
 let S = fresh();
 try { const l = JSON.parse(localStorage.getItem('rewire.v18') || 'null'); if (l && l.v === 1) S = Object.assign(fresh(), l); } catch (e) {}
 let DB = null, UID = null, saveT = null, synced = false, players = 1;
@@ -876,7 +911,9 @@ async function crowdBoot(){
   devId(); flush();
   try { const n = await rpc('rw_players', {}); if (n > 0) { players = n; renderTitle(); } } catch (e) {}
   const mine = (S.claims || []).filter(x => x.st === 'open').map(x => x.pid);
-  crowdPull([...daySet(TODAY), ...bonusSet(TODAY), ...mine]);
+  crowdPull([...mine, ...daySet(TODAY), ...bonusSet(TODAY)]);
+  if (S.me) cloudPull().catch(() => {}).then(() => lbSoon(true, 10)); lbBoot();
+  processPending();
   setTimeout(verdictCheck, 1200);
 }
 function checkClaims(){
@@ -885,6 +922,7 @@ function checkClaims(){
     if (cl.st !== 'open') return;
     const st = vStat(cl.pid, cl.key); if (st !== 'yes' && st !== 'no') return;
     cl.st = st; changed = true;
+    if (cl.disp) { if (st === 'yes') winDispute(cl); else toast('Players sided with the judge on “' + cl.label + '”'); return; }
     if (st === 'yes') { addXp(3); toast('Players backed your Wildcard “' + cl.label + '” · +3 xp'); }
     else toast('Players weren’t sold on “' + cl.label + '” · you keep the points');
   });
@@ -916,11 +954,238 @@ async function wikiLink(p, raw){
   return null;
 }
 
+/* ---------- names, leaderboard and cloud progress (web app, free Supabase) ----------
+   A player who picks a name gets a place on the board, a private cloud copy of their progress, and a Kitsu code to restore it. */
+const LB = {on:false, week:null, all:null, t:0, tab:'week', busy:false, back:'title', note:''};
+const wkFrom = () => monOf(TODAY);
+const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+const ansKey = (p, key) => p.id + ':' + stem(key);
+/* Open road and the Jam feed the same board: half points for the road, and each answer counts once ever */
+function roadPts(n){ if (!n) return; S.lb = S.lb || {}; S.lb[DK] = (S.lb[DK] || 0) + n; if (cur && cur.mode === 'road') cur.lb = (cur.lb || 0) + n; }
+function dayRow(d){
+  const r = S.runs['d' + d], j = S.jam && S.jam[d];
+  return {d, run:r ? Math.round((r.score || 0) + (r.bonus ? r.bonus.score || 0 : 0)) : 0, extra:Math.round(((S.lb || {})['d' + d] || 0) + (j && j.done ? j.score : 0)), n:r ? Math.min(7, (r.ans || []).length) : 0};
+}
+let lbT = null, lbRun = false, lbAgain = 0;
+function lbSoon(full, ms = 2500){ if (!SUPA || !S.me) return; lbAgain = Math.max(lbAgain, full ? 2 : 1); clearTimeout(lbT); lbT = setTimeout(lbSync, ms); }
+const cloudCopy = () => { const c = JSON.parse(JSON.stringify(S)); ['out', 'dev', 'me', 'syncT', 'lbs'].forEach(k => delete c[k]); if (JSON.stringify(c).length > 380000) c.judged = {}; return c; };
+async function lbSync(){
+  if (!SUPA || !S.me || lbRun) return;
+  lbRun = true; const full = lbAgain === 2; lbAgain = 0;
+  try {
+    const sent = S.lbs || (S.lbs = {}), days = [];
+    for (let d = TODAY - 40; d <= TODAY; d++) { const w = dayRow(d), sig = w.run + '.' + w.extra + '.' + w.n; if ((w.run || w.extra || w.n) && sent[d] !== sig) days.push([w, sig]); }
+    const send = () => rpc('rw_sync', {p_dev:devId(), p_days:days.map(x => x[0]), p_stage:stageOf(), p_look:wearing().join('+'), ...(full ? {p_save:cloudCopy(), p_t:S.t, p_base:S.syncT ?? null} : {})});
+    let t = S.t, res = await send();
+    if (res === 'old') { await cloudPull(); t = S.t; res = await send(); }   // another phone saved since: merge, then save
+    if (res === 'none') { const j = await rpc('rw_join', {p_dev:devId(), p_name:S.me.name, p_code:S.me.code}); if (j && j.id) { S.me.id = j.id; S.lbs = {}; lbAgain = 2; } }
+    if (res === 'ok') { days.forEach(([w, sig]) => sent[w.d] = sig); if (full) S.syncT = t; keepLocal(); if (days.length) LB.t = 0; }
+  } catch (e) { if (!e.status || e.status >= 500) lbAgain = Math.max(lbAgain, 1); console.warn('leaderboard sync', e); }
+  finally { lbRun = false; }
+  if (lbAgain === 2) lbSoon(true);
+}
+const keepLocal = () => { try { localStorage.setItem('rewire.v18', JSON.stringify(S)); } catch (e) {} };   // save without moving the save time
+/* two copies of one player's progress: keep the best of both */
+function mergeSave(a, b){
+  const newer = (b.t || 0) > (a.t || 0) ? b : a, older = newer === a ? b : a, m = Object.assign(fresh(), older, newer);
+  m.xp = Math.max(a.xp || 0, b.xp || 0); m.best = Math.max(a.best || 0, b.best || 0); m.road = {best:Math.max((a.road || {}).best || 0, (b.road || {}).best || 0)};
+  const len = r => (r.ans || []).length + (r.bonus ? r.bonus.ans.length : 0);
+  m.runs = Object.assign({}, older.runs, newer.runs); for (const k in older.runs || {}) if (newer.runs && newer.runs[k] && len(older.runs[k]) > len(newer.runs[k])) m.runs[k] = older.runs[k];
+  const seenT = new Set(); m.tapes = [...(older.tapes || []), ...(newer.tapes || [])].filter(t => { const k = t.pid + ':' + norm(t.w) + (t.jam ? t.d : ''); if (seenT.has(k)) return false; seenT.add(k); return true; });
+  ['picks', 'judged', 'jam', 'weekly', 'rk', 'vd'].forEach(k => m[k] = Object.assign({}, older[k], newer[k]));
+  m.quests = Object.assign({}, older.quests); for (const k in newer.quests || {}) m.quests[k] = Object.assign({}, m.quests[k], newer.quests[k]);
+  m.lb = Object.assign({}, older.lb); for (const k in newer.lb || {}) m.lb[k] = Math.max(m.lb[k] || 0, newer.lb[k]);
+  if ((older.lastDay ?? -1) > (newer.lastDay ?? -1)) { m.lastDay = older.lastDay; m.streak = older.streak; } else if (older.lastDay === newer.lastDay) m.streak = Math.max(older.streak || 0, newer.streak || 0);
+  m.ward = {own:[...new Set([...((older.ward || {}).own || []), ...((newer.ward || {}).own || [])])], wear:(newer.ward || {}).wear || [], fresh:(newer.ward || {}).fresh || []};
+  return m;
+}
+async function cloudPull(){
+  if (!SUPA || !S.me) return;
+  const r = await rpc('rw_pull', {p_dev:devId(), p_base:S.syncT ?? null});
+  if (!r || !r.save || r.save.v !== 1) return;
+  if (cur && !cur.done && !$('title').classList.contains('on')) return;   // never swap progress under a run in play
+  const keep = {out:S.out, dev:S.dev, me:S.me, lbs:S.lbs}; S = Object.assign(mergeSave(S, r.save), keep, {syncT:r.t}); save(); renderTitle();
+}
+async function lbPull(which = 'week', force){
+  if (!SUPA) return null;
+  if (!force && LB[which] && Date.now() - LB.t < 45000) return LB[which];
+  const rows = await rpc('rw_board', {p_dev:devId(), p_from:which === 'week' ? wkFrom() : 0, p_today:TODAY});
+  LB[which] = rows || []; LB.on = true; LB.t = Date.now(); return LB[which];
+}
+const place = rows => { const i = (rows || []).findIndex(r => r.me); return i < 0 ? null : {i, r:rows[i], up:rows.slice(0, i).reverse().find(x => x.pts > rows[i].pts) || null, dn:rows[i + 1] || null}; };
+function gapLine(pl){
+  if (!pl) return '';
+  if (pl.r.total === 1) return 'Just you so far. Send a friend the link.';
+  if (pl.up) return (pl.up.pts - pl.r.pts + 1) + ' to pass ' + pl.up.name;
+  if (!pl.r.pts) return 'Nobody has scored yet this week. Go first.';
+  return pl.dn && pl.dn.pts < pl.r.pts ? 'You lead. ' + pl.dn.name + ' is ' + (pl.r.pts - pl.dn.pts) + ' behind' : 'Tied at the top';
+}
+async function lbBoot(){
+  if (!SUPA) return;
+  try {
+    const rows = await lbPull('week', true), pl = place(rows);
+    if (pl) {   // who went past you since last time
+      const ahead = rows.filter(r => r.pts > pl.r.pts).map(r => r.id), was = S.ahead && S.ahead.w === wkFrom() ? S.ahead : null;
+      const nw = was && was.p > 0 ? rows.filter(r => r.pts > pl.r.pts && !was.ids.includes(r.id)) : [];
+      if (nw.length) LB.note = nw[nw.length - 1].name + (nw.length > 1 ? ' and ' + (nw.length - 1) + ' more' : '') + ' passed you · ' + (nw[nw.length - 1].pts - pl.r.pts + 1) + ' to get it back';
+      S.ahead = {w:wkFrom(), ids:ahead, p:pl.r.pts}; keepLocal();
+    }
+  } catch (e) { LB.on = false; console.warn('leaderboard', e); }
+  renderTitle();
+}
+function renderStrip(){
+  const el = $('tBoard'); if (!el) return;
+  $('tMeL').textContent = S.me ? 'Player' : 'Game'; $('tMe').textContent = S.me ? S.me.name : 'Rewire';
+  el.hidden = !(SUPA && LB.on); const wk = $('tWknd'); if (wk) wk.hidden = !el.hidden && JAM_ID == null;   // on weekdays the board takes the Jam's slot
+  $('title').classList.toggle('two', !el.hidden && !wk.hidden);
+  if (el.hidden) return;
+  const pl = S.me && place(LB.week);
+  $('lsN').textContent = pl ? ord(pl.r.pos) : '★';
+  $('lsT').textContent = pl ? 'of ' + pl.r.total + ' this week' : 'Leaderboard';
+  $('lsS').textContent = pl ? LB.note || gapLine(pl) : S.me ? 'See this week’s table' : LB.week && LB.week.length ? LB.week[0].name + ' leads · add your name' : 'Add your name and be the first';
+}
+function face(r, px){ const ids = String(r.look || '').split('+').filter(id => WARD.some(w => w.id === id)); let u = ''; try { u = kurl(Math.min(4, r.stage || 0), 'idle', ids.length ? ids : []); } catch (e) {} return `<span class="lbk"><img alt="" src="${u}"></span>`; }
+function renderBoard(){
+  const rows = LB[LB.tab], pl = place(rows), wk = LB.tab === 'week';
+  $('bWeek').setAttribute('aria-pressed', wk); $('bAll').setAttribute('aria-pressed', !wk);
+  $('bCount').textContent = rows && rows.length ? rows[0].total + (rows[0].total === 1 ? ' player' : ' players') : '';
+  if (rows) $('bList').innerHTML = rows.map((r, i) => {
+    const gap = i && r.pos - rows[i - 1].pos > 1 && r.me && i >= 50 ? '<li class="lbgap" aria-hidden="true">···</li>' : '';
+    const sub = r.fresh && !r.pts ? 'Just joined' : r.n >= 7 ? '✓ Done today' : r.n > 0 ? 'Playing · ' + r.n + '/7' : 'Not played today';
+    return gap + `<li class="lbr${r.me ? ' me' : ''}${r.pos === 1 && r.pts ? ' top' : ''}"><span class="disp lbp">${r.pos}</span>${face(r)}<span class="lbn"><b>${esc(r.name)}${r.me ? ' <em>you</em>' : ''}</b><span class="lab">${sub}</span></span><span class="disp lbs">${r.pts}</span></li>`; }).join('') || '<li class="lab" style="padding:18px 4px">Nobody on the board yet. Be the first.</li>';
+  const r = runToday(), done = r && r.done, b = $('bGo');
+  $('bGapT').textContent = !S.me ? 'Put your name up' : pl ? gapLine(pl) : '';
+  $('bGapS').textContent = !S.me ? 'Your points so far come with you.' : done ? 'Today’s seven are done. New answers on the Open road still score.' : 'Today’s seven are waiting.';
+  b.textContent = !S.me ? 'Add my name' : done ? '▶︎ Open road' : r && r.ans.length ? '▶︎ Continue run' : '▶︎ Start run';
+  b.onclick = () => !S.me ? nameSheet() : done ? startRoad() : startRun();
+}
+let bT = null;
+async function openBoard(back){
+  if (!SUPA) return;
+  LB.back = back || 'title'; LB.note = ''; show('board'); renderBoard(); if (!LB[LB.tab]) $('bList').innerHTML = '<li class="lab" style="padding:18px 4px">Loading…</li>';
+  const go = async force => { try { await lbPull(LB.tab, force); $('bUpd').textContent = 'Updated ' + new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}); renderBoard(); } catch (e) { $('bUpd').textContent = navigator.onLine === false ? 'You’re offline' : 'Couldn’t load the board'; if (!LB[LB.tab]) $('bList').innerHTML = '<li class="lab" style="padding:18px 4px">The board will be back when you’re online.</li>'; } };
+  if (S.me && lbAgain) { clearTimeout(lbT); await lbSync(); }
+  await go(true); clearInterval(bT); bT = setInterval(() => { if (!$('board').classList.contains('on')) return clearInterval(bT); if (!document.hidden) go(true); }, 60000);
+}
+/* names */
+const NAME_ERR = {bad:'Use 2 to 12 letters or numbers', taken:'Someone already has that name', rude:'Pick a different name', slow:'Too many new names from here today. Try tomorrow.'};
+const newCode = () => { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', out = []; while (out.length < 12) { const b = crypto.getRandomValues(new Uint8Array(1))[0]; if (b < 248) out.push(A[b % 31]); } return out.join('').replace(/(.{4})(?=.)/g, '$1-'); };
+function nameSheet(after){
+  const had = !!S.me;
+  sheet(`<div class="vd-h"><img src="${kurl(stageOf(), 'happy')}" alt="" width="64" height="64"><p class="disp" style="font-size:28px">${had ? 'Change your name' : 'Who’s playing?'}</p></div>
+  <form id="nmF" autocomplete="off" style="margin-top:12px"><label class="lab" for="nmI">Your name on the leaderboard</label><input class="nmI" id="nmI" type="text" maxlength="12" placeholder="Name" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" value="${had ? esc(S.me.name) : ''}">
+  <p class="note" id="nmE" role="alert"></p><p style="font:500 14px/1.4 var(--T)">Everyone who plays can see it. A nickname is fine.</p>
+  <button class="btn" id="nmOk" style="margin-top:14px">Save name</button></form>
+  <div class="row" style="margin-top:14px"><button class="lab lnk" id="shOk">Not now</button>${had ? '' : '<button class="lab lnk" id="nmC">I have a Kitsu code</button>'}</div>`);
+  $('nmI').focus(); $('shOk').onclick = closeSheet; if ($('nmC')) $('nmC').onclick = codeSheet;
+  $('nmF').onsubmit = async e => {
+    e.preventDefault(); const nm = $('nmI').value.trim().replace(/\s+/g, ' '), er = $('nmE'), b = $('nmOk');
+    if (!/^[\p{L}\p{N}][\p{L}\p{N} ._'-]{1,11}$/u.test(nm)) { er.textContent = NAME_ERR.bad; shake($('nmI')); return; }
+    b.disabled = true; b.textContent = 'Saving…'; er.textContent = '';
+    try {
+      const code = had ? S.me.code : newCode(), r = await rpc('rw_join', {p_dev:devId(), p_name:nm, p_code:code});
+      if (!r || r.err) { er.textContent = NAME_ERR[r && r.err] || 'That didn’t save. Try again.'; shake($('nmI')); b.disabled = false; b.textContent = 'Save name'; return; }
+      S.me = {name:r.name, id:r.id, code}; if (!had) S.lbs = {}; save(); SFX.quest(); clearTimeout(lbT); lbAgain = 2; await lbSync(); await lbPull('week', true).catch(() => {});
+      renderTitle(); if ($('board').classList.contains('on')) openBoard(LB.back); if ($('tally').classList.contains('on')) renderPlace();
+      if (had) { closeSheet(); toast('You’re ' + S.me.name + ' now'); } else codeShow(true);
+    } catch (x) { er.textContent = 'No connection. Try again in a moment.'; b.disabled = false; b.textContent = 'Save name'; }
+  };
+}
+function codeShow(first){
+  sheet(`<p class="lab">${first ? 'You’re on the board, ' + esc(S.me.name) : 'Playing as ' + esc(S.me.name)}</p><p class="disp" style="font-size:28px;margin-top:6px">Your Kitsu code</p><p class="codeB" id="cdV">${esc(S.me.code)}</p>
+  <p style="font:500 15px/1.45 var(--T)">Type it on a new phone, or after adding Rewire to your home screen, to get your name, streak and tapes back. Keep it to yourself.</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px"><button class="btn sm alt" id="cdC">Copy code</button><button class="btn sm" id="shOk">Done</button></div><p class="lab" style="margin-top:12px">It’s always in Settings</p>`);
+  $('cdC').onclick = async () => { try { await navigator.clipboard.writeText(S.me.code); toast('Code copied'); } catch (e) { toast('Press and hold the code to copy it'); } };
+  $('shOk').onclick = closeSheet;
+}
+function codeSheet(){
+  const has = S.xp > 0;
+  sheet(`<p class="disp" style="font-size:28px">Kitsu code</p><form id="cdF" autocomplete="off" style="margin-top:12px"><label class="lab" for="cdI">12 letters and numbers, from your other phone’s Settings</label><input class="nmI" id="cdI" type="text" maxlength="16" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocorrect="off" spellcheck="false" style="font-size:22px">
+  <p class="note" id="cdE" role="alert"></p>${has ? `<p style="font:500 14px/1.4 var(--T)">This phone has ${S.xp} xp. We’ll keep the best of both.</p>` : ''}<button class="btn" id="cdOk" style="margin-top:14px">Bring my progress back</button></form><button class="lab lnk" id="shOk" style="margin-top:14px">Cancel</button>`);
+  $('cdI').focus(); $('shOk').onclick = closeSheet;
+  $('cdF').onsubmit = async e => {
+    e.preventDefault(); const c = $('cdI').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), er = $('cdE'); if (c.length !== 12) { er.textContent = 'A code has 12 letters and numbers'; shake($('cdI')); return; }
+    try {
+      const r = await rpc('rw_restore', {p_code:c});
+      if (!r || r.err) { er.textContent = r && r.err === 'slow' ? 'Too many tries. Wait an hour.' : 'No player has that code'; shake($('cdI')); return; }
+      await flush();   // this phone's earlier answers go out under its old id first
+      const mine = S; S = r.save && r.save.v === 1 ? mergeSave(mine, r.save) : mine;
+      Object.assign(S, {dev:r.dev, me:{name:r.name, id:r.id, code:c.replace(/(.{4})(?=.)/g, '$1-')}, syncT:r.t ?? undefined, out:mine.out || [], lbs:{}});
+      save(); closeSheet(); renderTitle(); show('title'); toast('Welcome back, ' + S.me.name + ' · ' + S.xp + ' xp'); lbAgain = 2; await lbSync(); lbBoot();
+    } catch (x) { er.textContent = 'No connection. Try again in a moment.'; }
+  };
+}
+/* the leaderboard card on the tally */
+function renderPlace(){
+  const el = $('yPlace'); if (!el) return; el.hidden = !(SUPA && LB.on); if (el.hidden) return;
+  const pl = S.me && place(LB.week);
+  el.innerHTML = S.me ? `<div class="row"><p class="lab" style="color:var(--mus)">Leaderboard · this week</p><button class="lab lnk" id="yBoard">See all</button></div><div class="ypl"><span class="disp">${pl ? ord(pl.r.pos) : '–'}</span><p>${pl ? 'of ' + pl.r.total + ' · ' + pl.r.pts + ' pts<br>' + esc(gapLine(pl)) : 'Updating…'}</p></div><button class="btn sm" id="yRoad">▶︎ Keep climbing · Open road</button>`
+    : `<p class="lab" style="color:var(--mus)">Leaderboard</p><p class="disp" style="font-size:24px;margin:8px 0 12px">Put this score on the board</p><button class="btn sm" id="yName">Add my name</button>`;
+  if ($('yBoard')) { $('yBoard').onclick = () => openBoard('tally'); $('yRoad').onclick = startRoad; } else $('yName').onclick = () => nameSheet();
+}
+async function tallyPlace(){
+  if (!SUPA) return; renderPlace();
+  try { if (S.me) { clearTimeout(lbT); lbAgain = 2; await lbSync(); } await lbPull('week', true); renderPlace(); } catch (e) {}
+  if (LB.on && !S.me && !S.asked) setTimeout(() => { if ($('tally').classList.contains('on') && !$('sheet').classList.contains('on')) { S.asked = 1; save(); nameSheet(); } }, 1600);
+}
+/* ---------- "did this deserve points?": a link to one Wildcard, decided by three votes ---------- */
+const askUrl = (pid, key) => (APP ? location.href.split('#')[0].split('?')[0] : GAME_URL) + '?w=' + pid + '-' + encodeURIComponent(key);
+function canAsk(r){
+  if (!SUPA || !r || r.a.timeout || r.a.pending || r.hit.limit || r.hit.unchecked) return false;
+  const k = stem(norm(r.a.raw)); if (k.length < 2 || k.length > 40) return false;
+  if ((S.claims || []).some(x => x.pid === r.p.id && x.key === k && x.st === 'open')) return true;
+  return r.a.tier === 0 && offlineJudge(r.a.raw).valid && vStat(r.p.id, k) !== 'no' && !(S.claims || []).some(x => x.pid === r.p.id && x.key === k);
+}
+async function askFriends(){
+  const r = lastRev; if (!canAsk(r)) return;
+  const k = stem(norm(r.a.raw)), L = S.claims || (S.claims = []);
+  if (!L.some(x => x.pid === r.p.id && x.key === k)) {   // the judge said no: friends can overrule it
+    L.push({pid:r.p.id, key:k, label:r.a.label, d:TODAY, st:'open', disp:1, dk:DK, i:cur.ans.indexOf(r.a), mode:cur.mode, boss:r.boss}); if (L.length > 60) L.shift();
+    queue('rw_claim', {p_pid:r.p.id, p_key:k, p_label:r.a.label.slice(0, 40), p_dev:devId()});
+  }
+  const txt = `Did this deserve points?\n“${r.p.t}”\nI said: ${r.a.label}\n${r.a.tier === 5 ? 'I say it’s clever.' : 'The judge said no.'} You decide:\n${askUrl(r.p.id, k)}`;
+  if (navigator.share) { try { await navigator.share({text:txt}); toast('Sent · 3 votes decide it'); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(txt); toast('Copied · paste it to your friends'); } catch (e) { toast('Couldn’t copy the link'); }
+}
+/* a disputed answer the players backed gets its Wildcard points after all */
+function winDispute(cl){
+  const run = S.runs[cl.dk], ans = run && (cl.mode === 'bonus' ? run.bonus && run.bonus.ans : cl.mode === 'run' ? run.ans : null), a = ans && ans[cl.i];
+  let pts = TIERS[5].pts; if (cl.boss) pts *= 3; if (cl.mode !== 'run') pts = Math.ceil(pts / 2);
+  if (a && a.tier === 0) { a.tier = 5; a.pts = pts; if (cl.mode === 'bonus') run.bonus.score += pts; else { run.score += pts; S.best = Math.max(S.best, run.score); } }
+  else if (cl.mode === 'road') { S.lb = S.lb || {}; S.lb[cl.dk] = (S.lb[cl.dk] || 0) + pts; }
+  (S.judged[cl.pid] || (S.judged[cl.pid] = {}))[cl.key] = {valid:false, wild:true, tier:1, canonical:cl.label, reason:'Players voted it clever', fact:''};
+  if (!S.tapes.some(t => t.pid === cl.pid && norm(t.w) === norm(cl.label))) S.tapes.push({pid:cl.pid, w:cl.label, tier:5, d:TODAY});
+  addXp(pts); lbSoon(true); toast('Players overruled the judge on “' + cl.label + '” · +' + pts);
+}
+let JL = null;   // the linked Wildcard being voted on
+function linkIn(){ const m = /[?&]w=(\d{1,4})-([a-z0-9%]{2,60})/i.exec(location.search); if (!SUPA || !m || !B[+m[1]]) return null; let k = ''; try { k = decodeURIComponent(m[2]).toLowerCase(); } catch (e) { return null; } return {pid:+m[1], key:k}; }
+async function openLink(l){
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  show('judge'); $('jgBack').onclick = () => { JL = null; renderTitle(); show('title'); };
+  $('jgHead').innerHTML = 'DID THIS<br><span class="hl" style="background:var(--mus)">DESERVE IT?</span>'; $('jgHead').style.fontSize = 'clamp(30px,9.4vw,38px)';
+  $('jgIntro').textContent = 'A friend wants points for this answer. Three votes decide it.'; $('jgCount').textContent = '';
+  $('jgCard').hidden = true; $('jgDone').hidden = true; $('jgNote').textContent = 'Loading…';
+  let c = null; try { c = await rpc('rw_claim_get', {p_pid:l.pid, p_key:l.key, p_dev:devId()}); } catch (e) {}
+  $('jgNote').textContent = '';
+  JL = Object.assign({}, l, c || {gone:true});
+  if (!c || c.own || c.voted) return linkDone();
+  JQ = [{pid:l.pid, key:l.key, label:c.label, votes:c.up + c.down}]; JI = 0; JX = 0; renderJudge(); $('jgCount').textContent = '';
+}
+function linkDone(){
+  const c = JL; JQ = []; $('jgCard').hidden = true; $('jgDone').hidden = false; flit('fJ', c.gone ? 'think' : 'love');
+  const t = (c.up || 0) + (c.down || 0), r = runToday();
+  $('jgDoneT').textContent = c.gone ? 'That link isn’t ready' : c.label;
+  $('jgDoneS').textContent = c.gone ? 'The answer may still be on its way. Open the link again in a minute.' : (t ? c.up + ' clever · ' + c.down + ' nah. ' : 'No votes yet. ') + (t >= VOTE_MIN ? (c.up / t >= .6 ? 'It gets the points.' : 'No points this time.') : (VOTE_MIN - t) + ' more to decide it.') + (c.own ? ' This one’s yours, so you can’t vote.' : '');
+  $('jgHome').textContent = r && r.done ? 'Go to Rewire' : '▶︎ Now try today’s seven'; $('jgHome').classList.remove('alt');
+}
+
 /* ---------- judge other players' Wildcards ---------- */
 let JQ = [], JI = 0, JX = 0;
+const JG_INTRO = $('jgIntro').textContent;
 async function judgeCount(){ if (!SUPA) return 0; try { const l = await rpc('rw_to_judge', {p_dev:devId(), p_n:10}); JQ = (l || []).filter(x => B[x.pid]); return JQ.length; } catch (e) { return 0; } }
 async function openJudge(back){
   if (!SUPA) return;
+  JL = null; $('jgHead').innerHTML = 'CLEVER<br><span class="hl" style="background:var(--mus)">OR NOT?</span>'; $('jgHead').style.fontSize = ''; $('jgIntro').textContent = JG_INTRO; $('jgDoneS').textContent = ''; $('jgHome').textContent = 'Done'; $('jgHome').classList.add('alt');
   show('judge'); $('jgBack').onclick = () => { if (back === 'hub') { renderHub(); show('hub'); } else if (back === 'tally') showTally(); else { renderTitle(); show('title'); } };
   JI = 0; JX = 0; $('jgCard').hidden = true; $('jgDone').hidden = true; $('jgNote').textContent = 'Loading…';
   if (!JQ.length) await judgeCount();
@@ -929,6 +1194,7 @@ async function openJudge(back){
 }
 function renderJudge(){
   const it = JQ[JI];
+  if (!it && JL) return linkDone();
   if (!it) { $('jgCard').hidden = true; $('jgDone').hidden = false; $('jgCount').textContent = ''; $('jgDoneT').textContent = JX ? 'Thanks for judging · +' + JX + ' xp' : JI ? 'Thanks for judging' : 'Nothing to judge right now'; flit('fJ', JI ? 'love' : 'sleepy'); JQ = []; return; }
   $('jgCard').hidden = false; $('jgDone').hidden = true;
   $('jgCount').textContent = (JI + 1) + '/' + JQ.length;
@@ -942,6 +1208,7 @@ function castVote(up){
   queue('rw_vote', {p_pid:it.pid, p_key:it.key, p_dev:devId(), p_up:up});
   S.vx = S.vx && S.vx.d === TODAY ? S.vx : {d:TODAY, n:0};
   if (S.vx.n < VOTE_XP_DAY / VOTE_XP) { S.vx.n++; addXp(VOTE_XP); JX += VOTE_XP; }
+  if (JL) { JL[up ? 'up' : 'down'] = (JL[up ? 'up' : 'down'] || 0) + 1; JL.voted = true; }
   save(); (up ? SFX[3] : SFX[1])(); buzz(up ? [20, 30, 20] : 15);
   JI++; renderJudge();
 }
@@ -1135,6 +1402,7 @@ let titleSaid = '';
 function renderTitle(){
   if (typeof checkWard === 'function') checkWard(true);
   if (typeof renderWknd === 'function') renderWknd();
+  renderStrip();
   const r = runToday(), rk = rankOf(S.xp);
   $('tNo').textContent = 'No.' + TODAY; $('tNo2').textContent = TODAY + '/∞';
   $('tStreak').textContent = S.streak + (S.streak === 1 ? ' day' : ' days');
@@ -1312,7 +1580,7 @@ async function judge(p, raw){
     if (SUPA && navigator.onLine !== false) {   // free AI judge (Supabase function + Gemini); falls back to the offline check
       try {
         const known = p.a.map((g, i) => TIERS[i + 1].n + ': ' + g.slice(0, 8).map(first).join(', ')).join('\n');
-        const r = await withTimeout(fetch(SUPA.url.replace(/\/+$/, '') + '/functions/v1/judge', {method:'POST', headers:{apikey:SUPA.key, 'Content-Type':'application/json'}, body:JSON.stringify({pid:p.id, prompt:p.t, rule:p.h || '', known, answer:raw.slice(0, 40), dev:devId()})}), 9000);
+        const r = await withTimeout(fetch(SUPA.url.replace(/\/+$/, '') + '/functions/v1/judge', {method:'POST', headers:{apikey:SUPA.key, 'Content-Type':'application/json'}, body:JSON.stringify({pid:p.id, prompt:p.t, rule:p.h || '', known, answer:raw.slice(0, 40), dev:devId()})}), 13000);
         if (r.ok) { const v = await r.json(); if (v && typeof v.valid === 'boolean') return Object.assign(v, {ai:true}); }
       } catch (e) { console.warn('ai judge', e); }
     }
@@ -1331,7 +1599,12 @@ If it is NOT a literal correct answer but is a genuinely clever, witty, sarcasti
 Reply with JSON only: {"valid":true|false,"wildcard":true|false,"canonical":"the answer cleaned up, lowercase","tier":1-4,"reason":"under 90 characters on why it does or doesn't count, or why it's witty","fact":"one true, interesting sentence under 140 characters about the answer, or empty"}`;
   return await withTimeout(SAMPLE.json(q, {modelTier:'quick'}), 12000);
 }
-async function processPending(){
+/* an answer the judge couldn't reach is asked again while the run goes on, so its points land by themselves */
+let rtT = null, rtN = 0;
+function retrySoon(){ rtN = 0; clearTimeout(rtT); const go = () => { rtT = setTimeout(async () => { await processPending(); if (S.pending.length && ++rtN < 5) go(); }, [4000, 9000, 20000, 45000, 90000][rtN]); }; go(); }
+let ppBusy = false;
+async function processPending(){ if (ppBusy) return; ppBusy = true; try { await pendingPass(); } finally { ppBusy = false; } }
+async function pendingPass(){
   if (!S.pending.length) return;
   const list = S.pending.slice();
   for (const it of list) {
@@ -1339,24 +1612,33 @@ async function processPending(){
     if (!p) { S.pending = S.pending.filter(x => x !== it); continue; }
     let v = null; try { v = await judge(p, it.raw); } catch (e) { return; }
     if (!v || typeof v.valid !== 'boolean') return;
-    if (it.rc && !v.ai) continue;   // an unchecked answer is settled only by the AI judge, never by the offline guess
+    if (!S.pending.includes(it)) continue;   // claimed as a Wildcard meanwhile, or progress was merged from another phone
+    if (it.rc && !v.ai) return;   // an unchecked answer is settled only by the AI judge, never by the offline guess
     const t = Math.min(4, Math.max(1, Math.round(+v.tier || 3)));
     const wild = !v.valid && !!v.wildcard;
     (S.judged[p.id] || (S.judged[p.id] = {}))[norm(it.raw)] = {valid:v.valid, wild, tier:t, canonical:String(v.canonical || it.raw).slice(0, 40), reason:String(v.reason || '').slice(0, 140), fact:String(v.fact || '').slice(0, 180), ai:!!v.ai};
     S.pending = S.pending.filter(x => x !== it);
     const run = S.runs[it.dk], arr = run ? (it.mode === 'bonus' ? (run.bonus && run.bonus.ans) : it.mode === 'run' ? run.ans : null) : null, ans = arr && arr[it.i];
+    const road = it.mode === 'road' && cur && cur.mode === 'road' && cur.ans[it.i] && cur.ans[it.i].pid === it.pid && cur.ans[it.i].raw === it.raw ? cur.ans[it.i] : null;
     if (v.valid || wild) {
       const t2 = wild ? 5 : t; let pts = TIERS[t2].pts; if (it.rc && it.boss) pts *= 3; if (it.mode === 'bonus') pts = Math.ceil(pts / 2);
       addXp(it.mode === 'road' ? pts / 2 : pts);
       if (ans) { ans.tier = t2; ans.pts = pts; ans.pending = false; ans.u = false; ans.label = String(v.canonical || it.raw).slice(0, 40); if (it.mode === 'bonus') run.bonus.score += pts; else run.score += pts; }
+      if (it.mode === 'road') { const ak = ansKey(p, norm(v.canonical || it.raw)), rk = S.rk || (S.rk = {}); if (!rk[ak]) { rk[ak] = 1; S.lb = S.lb || {}; S.lb[it.dk] = (S.lb[it.dk] || 0) + pts / 2; if (road) cur.lb = (cur.lb || 0) + pts / 2; } }
+      if (road) { cur.score += pts; Object.assign(road, {tier:t2, pts, u:false, pending:false, label:String(v.canonical || it.raw).slice(0, 40)}); }
+      if (run && run.done) S.best = Math.max(S.best, run.score);
       if (it.rc && t2 <= 4) pushPick(p.id, norm(v.canonical || it.raw));
       if (t2 >= 3) S.tapes.push({pid:p.id, w:String(v.canonical || it.raw).slice(0, 40), tier:t2, d:TODAY});
       toast((it.rc ? 'Checked · ' : 'Scored later · ') + (v.canonical || it.raw) + ' · +' + pts);
     } else {
-      if (ans) { ans.tier = 0; ans.pts = 0; ans.pending = false; ans.u = false; }
+      [ans, road].forEach(x => { if (x) { x.tier = 0; x.pts = 0; x.pending = false; x.u = false; } });
       toast((it.rc ? 'Checked · ' : 'Scored later · ') + it.raw + ' · no dice');
     }
-    save(); renderTitle();
+    save(); renderTitle(); lbSoon(true);
+    if (cur && $('play').classList.contains('on')) $('pScore').textContent = pad(cur.score);
+    const la = ans || road;   // still looking at this answer: show its real result in place
+    if (la && lastRev && lastRev.a === la && $('reveal').classList.contains('on')) { la.key = norm(la.label); lastRev.hit = {tier:la.tier, key:la.key, label:la.label, fact:v.fact, reason:v.reason, judged:true, wild, ai:!!v.ai}; if (la.tier >= 1 && la.tier <= 4) { la.b = bandOf(la, TYPICAL[la.tier]).id; la.ck = norm(la.key); } showReveal(p, la, lastRev.hit, null, 1, !!it.boss, false); }
+    else if ($('tally').classList.contains('on') && it.dk === DK && it.mode !== 'road') showTally();
   }
 }
 function finalize(hit, raw){
@@ -1382,6 +1664,7 @@ function finalize(hit, raw){
   cur.ans.push(a);
   if (cur.mode === 'road' && !hit.pending && tier <= 1 && !hit.unchecked) cur.lives--;
   if (cur.mode !== 'road') addXp(pts); else addXp(pts / 2);
+  if (tier >= 1 && !hit.pending && !hit.unchecked) { const rk = S.rk || (S.rk = {}), ak = ansKey(p, hit.key), old = rk[ak] || S.picks[p.id] === hit.key; rk[ak] = 1; a.lbNew = !old; if (cur.mode === 'road' && !old) roadPts(pts / 2); }
   if (hit.pending) S.pending.push({pid:p.id, raw:raw.slice(0, 40), dk:DK, i, mode:cur.mode});
   if (hit.unchecked && !S.pending.some(x => x.rc && x.pid === p.id && norm(x.raw) === norm(raw))) { S.pending.push({pid:p.id, raw:raw.slice(0, 40), dk:DK, i:cur.mode === 'bonus' ? i : i, mode:cur.mode, rc:true, boss}); if (S.pending.length > 40) S.pending.shift(); }
   if (tier >= 1 && !hit.pending && !hit.unchecked) pushPick(p.id, SUPA ? ckey(hit) : hit.key);
@@ -1390,7 +1673,7 @@ function finalize(hit, raw){
   if (cur.mode === 'run') checkQuests();
   else if (newTape) checkQuests();
   checkWard();
-  save();
+  save(); lbSoon(false); if (hit.unchecked || hit.pending) retrySoon();
   lastRev = {p, a, hit, prevCombo, boss, lifeLost: cur.mode === 'road' && !hit.pending && tier <= 1 && !hit.unchecked};
   askCall(a, () => showReveal(p, a, hit, src, prevCombo, boss, newTape));
 }
@@ -1452,10 +1735,11 @@ function claimWild(){
   const r = lastRev; if (!canClaim(r)) return;
   const {p, a, boss} = r;
   let pts = TIERS[5].pts; if (boss) pts *= 3; if (cur.mode === 'bonus') pts = Math.ceil(pts / 2);
-  const d = pts - a.pts; cur.score += d; addXp(cur.mode !== 'road' ? d : d / 2);
+  const d = pts - a.pts; cur.score += d; addXp(cur.mode !== 'road' ? d : d / 2); if (cur.mode === 'road') { const ak = ansKey(p, a.key), rk = S.rk || (S.rk = {}); if (a.lbNew || !rk[ak]) roadPts(d / 2); rk[ak] = 1; }
   if (a.tier === 0) cur.combo = r.prevCombo;
   if (r.lifeLost) { cur.lives++; r.lifeLost = false; }
-  cur.wild = (cur.wild || 0) + 1; a.tier = 5; a.pts = pts;
+  cur.wild = (cur.wild || 0) + 1; a.tier = 5; a.pts = pts; a.u = false;
+  S.pending = S.pending.filter(x => !(x.rc && x.dk === DK && x.pid === p.id && x.mode === cur.mode && x.raw === a.raw));   // settled now, so it can't score twice
   (S.judged[p.id] || (S.judged[p.id] = {}))[norm(a.raw)] = {valid:false, wild:true, tier:1, canonical:a.label, reason:'You called it clever', fact:''};
   if (SUPA) { const k = stem(norm(a.raw)); if (!(S.claims || (S.claims = [])).some(x => x.pid === p.id && x.key === k)) { S.claims.push({pid:p.id, key:k, label:a.label, d:TODAY, st:'open'}); if (S.claims.length > 60) S.claims.shift(); queue('rw_claim', {p_pid:p.id, p_key:k, p_label:a.label.slice(0, 40), p_dev:devId()}); } }
   let newTape = false;
@@ -1486,10 +1770,11 @@ function showReveal(p, a, hit, src, prevCombo, boss, newTape){
   const parts = [];
   if (a.tier === 5) parts.push('+12 witty answer' + (boss ? ' × 3 boss' : '') + (cur.mode === 'bonus' ? ' ÷ 2 bonus' : '') + ' · combo kept · ' + (WILD_MAX - (cur.wild || 0)) + ' Wildcard' + (WILD_MAX - (cur.wild || 0) === 1 ? '' : 's') + ' left');
   if (a.tier >= 2 && a.tier < 5) parts.push('+' + (a.ghost ? GHOST_PTS + ' ghost bonus' : TIERS[a.tier].pts) + (prevCombo > 1 ? ' × ' + prevCombo + ' combo' : '') + (boss ? ' × 3 boss' : '') + (cur.mode === 'bonus' ? ' ÷ 2 bonus' : ''));
-  if (a.tier === 1) parts.push(hit.unchecked ? 'Not on our list · checked again later · combo kept' : 'Popular pick · combo reset');
+  if (a.tier === 1) parts.push(hit.unchecked ? 'Not on our list · asking the judge again · combo kept' : 'Popular pick · combo reset');
   if (a.tier === 0 && !a.pending) parts.push(hit.reason || 'That doesn\'t fit this prompt · combo reset');
   if (a.tier === 5 && hit.reason) parts.push(hit.reason);
   if (a.pending) parts.push('Claude couldn\'t be reached · it will be scored next time you play');
+  if (SUPA && LB.on && cur.mode === 'road' && a.tier >= 1 && a.lbNew === false) parts.push('Used before · no leaderboard points');
   if (hit.crowd) parts.push('Added by players · ' + hit.said + ' have said it');
   else if (hit.voted) parts.push('Voted in by players');
   else if (hit.judged && !hit.unchecked) parts.push(hit.ai ? 'Judged by AI' : APP ? 'Not on our list yet' : 'Judged by Claude');
@@ -1548,6 +1833,7 @@ function showReveal(p, a, hit, src, prevCombo, boss, newTape){
   $('rQuest').innerHTML = newTape ? `<div class="card" style="color:var(--ink);background:var(--paper);display:flex;gap:12px;align-items:center">${tapeSvg(a.label, p.t, a.tier, false, 96)}<div><p class="lab"><span style="background:var(--foil);padding:2px 8px;border-radius:10px">New tape</span></p><p class="disp" style="font-size:22px;margin-top:4px">${esc(a.label)}</p></div></div>` : '';
   const last = cur.mode === 'road' ? cur.lives <= 0 : cur.ans.length >= total();
   const cb = $('rClaim'); if (cb) { cb.hidden = !canClaim(lastRev); const left = (WILD_MAX - (cur.wild || 0)) + ' left'; cb.classList.toggle('wiki', !!hit.wiki); cb.innerHTML = hit.wiki ? '✦ Wikipedia backs it up · Claim a Wildcard<small>' + esc(hit.wiki.title) + ' mentions “' + esc(hit.wiki.kw) + '” · ' + left + '</small>' : '✦ Clever? Claim a Wildcard · ' + left; }
+  const ak = $('rAsk'); if (ak) { ak.hidden = !canAsk(lastRev); ak.innerHTML = a.tier === 5 ? '↗ Ask friends to back it<small>3 votes make it count for everyone</small>' : '↗ Did this deserve points? Ask friends<small>If 3 votes go your way, you get a Wildcard</small>'; }
   $('rNext').textContent = last ? (cur.mode === 'road' ? '▶︎ See your road' : '▶︎ See the tally') : '▶︎ Next prompt';
   // motion & sound
   const fx = () => {
@@ -1576,6 +1862,7 @@ function showReveal(p, a, hit, src, prevCombo, boss, newTape){
   else land();
 }
 $('rClaim') && $('rClaim').addEventListener('click', claimWild);
+$('rAsk') && $('rAsk').addEventListener('click', askFriends);
 $('rMoreB') && $('rMoreB').addEventListener('click', () => { const d = $('rDet'); d.hidden = !d.hidden; $('rMoreB').textContent = d.hidden ? 'More: full breakdown ▾' : 'Less ▴'; if (!d.hidden) d.scrollIntoView({block:'nearest', behavior:RM ? 'auto' : 'smooth'}); });
 $('rNext').addEventListener('click', () => {
   if (cur.mode === 'road') { if (cur.lives <= 0) return endRoad(); return openPrompt(false); }
@@ -1586,25 +1873,27 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && $('reveal')
 
 /* ---------- end of run ---------- */
 function endRun(){
-  if (cur.mode === 'bonus') { cur.done = true; save(); return showTally(); }
+  if (cur.mode === 'bonus') { cur.done = true; save(); showTally(); return lbSoon(true, 200); }
   if (!cur.done) {
     cur.done = true; cur.ended = Date.now();
     if (S.lastDay !== TODAY) { S.streak = S.lastDay === TODAY - 1 ? S.streak + 1 : 1; S.lastDay = TODAY; }
     S.best = Math.max(S.best, cur.score);
     checkQuests(); save();
   }
-  showTally();
+  showTally(); lbSoon(true, 200);
 }
 function endRoad(){
-  const best = S.road.best; S.road.best = Math.max(best, cur.score); save();
-  sheet(`<p class="lab">— Open road over</p><p class="disp" style="font-size:54px;margin-top:6px">${pad(cur.score)}</p><p class="lab" style="margin-top:6px">${cur.ans.length} prompts · best ${pad(S.road.best)}${cur.score > best ? ' · new best!' : ''}</p><div class="strip" style="margin-top:12px">${cur.ans.map(a => `<i style="background:${TIERS[a.tier].c}"></i>`).join('')}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px"><button class="btn sm" id="shAgain">▶︎ Again</button><button class="btn sm alt" id="shHome">Title</button></div>`);
+  const best = S.road.best; S.road.best = Math.max(best, cur.score); save(); lbSoon(true, 200); const lbp = Math.round(cur.lb || 0);
+  sheet(`<p class="lab">— Open road over</p><p class="disp" style="font-size:54px;margin-top:6px">${pad(cur.score)}</p><p class="lab" style="margin-top:6px">${cur.ans.length} prompts · best ${pad(S.road.best)}${cur.score > best ? ' · new best!' : ''}</p>${SUPA && LB.on ? `<div class="card" style="margin-top:12px"><p style="font:600 15px/1.4 var(--T)">${S.me ? '+' + lbp + ' leaderboard point' + (lbp === 1 ? '' : 's') + ' this week' : lbp + ' points for the leaderboard'}</p><button class="lab lnk" id="shBoard" style="margin-top:6px">${S.me ? 'See the leaderboard' : 'Add your name to bank them'}</button></div>` : ''}<div class="strip" style="margin-top:12px">${cur.ans.map(a => `<i style="background:${TIERS[a.tier].c}"></i>`).join('')}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px"><button class="btn sm" id="shAgain">▶︎ Again</button><button class="btn sm alt" id="shHome">Title</button></div>`);
   $('shAgain').onclick = () => { closeSheet(); startRoad(); };
   $('shHome').onclick = () => { closeSheet(); renderTitle(); show('title'); flushRank(); };
+  if ($('shBoard')) $('shBoard').onclick = () => { closeSheet(); if (S.me) openBoard('title'); else { renderTitle(); show('title'); nameSheet(); } };
 }
 let cdT;
 function showTally(){
   const r = runToday(); if (!r) return;
   const b = r.bonus;
+  if (!$('tally').classList.contains('on')) setTimeout(tallyPlace, 0); else renderPlace();
   show('tally'); flushRank();
   $('yNo').textContent = 'No.' + TODAY;
   const t = new Date(r.ended || Date.now()); $('yTime').textContent = t.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
@@ -1636,7 +1925,7 @@ $('jgNo').addEventListener('click', () => castVote(false));
 $('jgSkip').addEventListener('click', () => { JI++; renderJudge(); });
 $('jgHome').addEventListener('click', () => $('jgBack').click());
 $('yHome').addEventListener('click', () => { renderTitle(); show('title'); });
-const GAME_URL = 'https://sohailsharma.github.io/Rewire/';
+const GAME_URL = 'https://rewireourbrain.github.io/';
 const shareText = r => `REWIRE No.${TODAY} · ${pad(r.score)} pts\n${r.ans.map(a => a.u ? '❔' : TIERS[a.tier].sq).join('')}\nCan you say what nobody else would?\n${APP ? location.href.split('#')[0].split('?')[0] : GAME_URL}`;
 $('yShare').addEventListener('click', async () => {
   const r = runToday(); if (!r) return;
@@ -1842,7 +2131,7 @@ function jamFinish(){
   addXp(JM.score);
   const best = ans.filter(x => x.tier >= 2).sort((a, b) => (b.tier === 4 ? 6 : b.tier) - (a.tier === 4 ? 6 : a.tier))[0];
   if (ans.length) S.tapes.push({pid:JM.p.id, w:'Jam ' + JM.score + ' pts', tier:4, d:TODAY, jam:1});
-  checkWard(); save(); jamEnd(false, best);
+  checkWard(); save(); lbSoon(true, 200); jamEnd(false, best);
 }
 function jamEnd(again, best){
   const j = S.jam[JAM_ID]; if (!j) return;
@@ -1880,21 +2169,26 @@ function rankUp(i){
 }
 function settings(){
   sheet(`<p class="disp" style="font-size:30px">Settings</p>
+  ${SUPA && LB.on ? (S.me ? `<div class="card" style="margin-top:12px"><div class="row"><span><span class="lab"><b>Playing as</b></span><b style="font:400 22px var(--D)">${esc(S.me.name)}</b></span><button class="lab lnk" id="stN">Change</button></div><div class="row" style="margin-top:8px"><button class="lab lnk" id="stC">Show my Kitsu code</button><button class="lab lnk" id="stF">Leave the board</button></div></div>` : `<div class="row" style="margin-top:12px;gap:8px"><button class="btn sm" id="stN" style="flex:1">Add my name</button><button class="btn sm alt" id="stK" style="flex:1">I have a code</button></div>`) : ''}
   <label class="row" style="margin-top:14px;min-height:44px"><span>Sound effects</span><input type="checkbox" id="setSound" ${S.sound ? 'checked' : ''} style="width:22px;height:22px"></label>
   <label class="row" style="min-height:44px"><span>Background music during runs</span><input type="checkbox" id="setMusic" ${S.music ? 'checked' : ''} style="width:22px;height:22px"></label>
   <label class="row" style="min-height:44px"><span>Haptics (iPhone and Android)</span><input type="checkbox" id="setHap" ${S.haptic !== false ? 'checked' : ''} style="width:22px;height:22px"></label>
   <label class="row" style="min-height:44px"><span>Relaxed mode · no timer</span><input type="checkbox" id="setRelax" ${S.relaxed ? 'checked' : ''} style="width:22px;height:22px"></label>
   <label class="row" style="min-height:44px"><span>Call your rarity before each reveal</span><input type="checkbox" id="setCall" ${S.call !== false ? 'checked' : ''} style="width:22px;height:22px"></label>
   <label class="row" style="min-height:44px"><span>Kitsu's chatter</span><input type="checkbox" id="setChat" ${S.chat ? 'checked' : ''} style="width:22px;height:22px"></label>
-  <div class="card" style="margin-top:12px">${APP ? `<p class="lab"><b>Where progress is saved</b>On this phone, in the app. Back it up now and then.</p>
-  <p class="lab" style="margin-top:10px"><b>Answers not on the list</b>${SUPA ? 'A free AI judge checks them, and spots witty Wildcards. If it can’t be reached: ' : ''}answers we can't check score +1 and keep your combo. They count as a Side road if Wikipedia links them to the prompt (you're also offered a Wildcard) or once 3+ players give them.</p>
-  ${SUPA ? `<p class="lab" style="margin-top:10px"><b>Players' answers</b>Your first answer to each prompt is shared as an anonymous count (no name or account), so rarity comes from real answers once ${CROWD_MIN}+ players answer a prompt. Answers ${CROWD_KNOWN}+ players give join the list. Wildcards you claim are voted on by other players. Players so far: ${players}.</p>` : `<p class="lab" style="margin-top:10px"><b>Rarity</b>Uses our built-in estimates.</p>`}` : `<p class="lab"><b>Where progress is saved</b>${synced ? 'Your Claude account · works on any device' : 'This browser only · connect to save to your account'}</p>
+  <div class="card" style="margin-top:12px">${APP ? `<p class="lab"><b>Where progress is saved</b>${S.me ? 'On this phone, with a private copy online. Your Kitsu code brings it back on a new phone.' : SUPA && LB.on ? 'On this phone only. Add your name to keep a copy online too.' : 'On this phone, in the app. Back it up now and then.'}</p>
+  <p class="lab" style="margin-top:10px"><b>Answers not on the list</b>${SUPA ? 'A free AI judge checks them, and spots witty Wildcards. If it can’t be reached: ' : ''}answers we can't check score 0 for now and keep your combo. We ask again by ourselves. They count as a Side road if Wikipedia links them to the prompt (you're also offered a Wildcard) or once 3+ players give them.</p>
+  ${SUPA ? `<p class="lab" style="margin-top:10px"><b>Players' answers</b>Your first answer to each prompt is shared as an anonymous count, never with your name, so rarity comes from real answers once ${CROWD_MIN}+ players answer a prompt. Answers ${CROWD_KNOWN}+ players give join the list. Wildcards you claim are voted on by other players. Players so far: ${players}.</p>` : `<p class="lab" style="margin-top:10px"><b>Rarity</b>Uses our built-in estimates.</p>`}` : `<p class="lab"><b>Where progress is saved</b>${synced ? 'Your Claude account · works on any device' : 'This browser only · connect to save to your account'}</p>
   <p class="lab" style="margin-top:10px"><b>Real rarity data</b>Your first answer to each prompt is shared as an anonymous count, so rarity can come from real answers once ${CROWD_MIN}+ people answer a prompt. Players so far: ${players}.</p>
   <p class="lab" style="margin-top:10px"><b>Claude judge</b>Answers not on the list are checked by Claude. If Claude can't be reached, they're saved and scored later.</p>`}</div>
   <div class="row" style="margin-top:12px;gap:8px"><button class="btn sm alt" id="setBk" style="flex:1">Back up progress</button><button class="btn sm alt" id="setRs" style="flex:1">Restore backup</button></div>
   <input type="file" id="setRf" accept=".json,application/json" hidden>
   <p class="lab" style="margin-top:12px">${B.length} prompts in the bank · ${S.tapes.length} tapes · ${S.xp} xp</p>
   <button class="btn sm alt" id="shOk" style="margin-top:14px">Done</button>`);
+  if ($('stN')) $('stN').onclick = () => nameSheet();
+  if ($('stK')) $('stK').onclick = codeSheet;
+  if ($('stC')) $('stC').onclick = () => codeShow(false);
+  if ($('stF')) $('stF').onclick = () => { sheet(`<p class="disp" style="font-size:28px">Leave the board?</p><p style="font:500 15px/1.45 var(--T);margin-top:10px">Your name, points and online copy are deleted, and your Kitsu code stops working. Progress on this phone stays.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px"><button class="btn sm alt" id="shOk">Stay</button><button class="btn sm" id="fgY">Leave</button></div>`); $('shOk').onclick = closeSheet; $('fgY').onclick = async () => { try { await rpc('rw_forget', {p_dev:devId()}); S.me = null; S.lbs = {}; delete S.syncT; S.asked = 1; save(); LB.week = LB.all = null; closeSheet(); toast('You’re off the board'); lbBoot(); } catch (e) { toast('No connection. Try again in a moment.'); } }; };
   $('setSound').onchange = e => { S.sound = e.target.checked; if (!S.sound) ambStop(); save(); };
   $('setMusic').onchange = e => { S.music = e.target.checked; if (!S.music) ambStop(); save(); };
   $('setRelax').onchange = e => { S.relaxed = e.target.checked; save(); };
@@ -1903,7 +2197,7 @@ function settings(){
   $('setCall').onchange = e => { S.call = e.target.checked; save(); };
   $('setBk').onclick = async () => { const dl = await useDl(); if (!dl) { toast('Saving files isn\'t available here'); return; } const r = await dl.save({filename:'rewire-backup-' + TODAY + '.json', data:new Blob([JSON.stringify(S)], {type:'application/json'})}).catch(() => null); toast(r && r.ok ? 'Backup saved' : 'Backup not saved'); };
   $('setRs').onclick = () => $('setRf').click();
-  $('setRf').onchange = async e => { const f = e.target.files && e.target.files[0]; if (!f) return; try { const r = JSON.parse(await f.text()); if (!r || r.v !== 1 || typeof r.xp !== 'number') throw 0; S = Object.assign(fresh(), r); S.t = Date.now(); save(); closeSheet(); renderTitle(); toast('Progress restored · ' + S.xp + ' xp'); } catch (er) { toast('That file isn\'t a Rewire backup'); } };
+  $('setRf').onchange = async e => { const f = e.target.files && e.target.files[0]; if (!f) return; try { const r = JSON.parse(await f.text()); if (!r || r.v !== 1 || typeof r.xp !== 'number') throw 0; S = Object.assign(fresh(), r, S.me ? {me:S.me, dev:S.dev, syncT:S.syncT} : {}); S.t = Date.now(); save(); lbSoon(true); closeSheet(); renderTitle(); toast('Progress restored · ' + S.xp + ' xp'); } catch (er) { toast('That file isn\'t a Rewire backup'); } };
   $('shOk').onclick = closeSheet;
 }
 
@@ -1926,6 +2220,11 @@ $('jForm').addEventListener('submit', e => { e.preventDefault(); const v = $('jA
 $('jAns').addEventListener('input', () => SFX.key());
 $('jQuit').addEventListener('click', () => { if (JM && JM.end && !JM.over) { jamStop(); } else { JM = null; renderTitle(); show('title'); } });
 $('tRoad').addEventListener('click', startRoad);
+$('tBoard').addEventListener('click', () => openBoard('title'));
+$('bBack').addEventListener('click', () => { if (LB.back === 'tally') showTally(); else { renderTitle(); show('title'); } });
+$('bWeek').addEventListener('click', () => { LB.tab = 'week'; openBoard(LB.back); });
+$('bAll').addEventListener('click', () => { LB.tab = 'all'; openBoard(LB.back); });
+$('bInv').addEventListener('click', async () => { const pl = place(LB.week), txt = `${pl && pl.r.pts ? 'I’m ' + ord(pl.r.pos) + ' on the Rewire board this week with ' + pl.r.pts + ' points. Beat me:' : 'Seven prompts a day. Say what nobody else would. Join the board:'}\n${location.href.split('#')[0].split('?')[0]}`; if (navigator.share) { try { await navigator.share({text:txt}); return; } catch (e) { if (e && e.name === 'AbortError') return; } } try { await navigator.clipboard.writeText(txt); toast('Copied · paste it to a friend'); } catch (e) { toast('Couldn’t copy the link'); } });
 $('tSet').addEventListener('click', settings);
 $('pQuit').addEventListener('click', () => { stopTimer(); if (cur && cur.mode === 'road') { endRoad(); return; } renderTitle(); show('title'); });
 
@@ -1937,11 +2236,11 @@ function boot(d){
   setTimeout(() => { try { if ($('title').classList.contains('on') && S.recapW !== RW_LAST && weekStats(RW_LAST).ans.length) { S.recapW = RW_LAST; save(); showRecap(RW_LAST, 'title'); } } catch (e) {} }, 2700);
   bc($('tBc')); renderTitle();
   if (d && d.scr === 'play' && d.mode && d.mode !== 'road') { if (d.mode === 'run') startRun(); else startBonus(); if (d.ans) { $('ans').value = d.ans; $('pLock').disabled = norm(d.ans).length < 2; } }
-  if (SUPA) { crowdBoot(); addEventListener('online', flush); document.addEventListener('visibilitychange', () => { if (!document.hidden) flush(); }); }
+  if (SUPA) { crowdBoot(); addEventListener('online', () => { flush(); processPending(); lbSoon(true); }); document.addEventListener('visibilitychange', () => { if (document.hidden) { if (S.me && lbAgain) { clearTimeout(lbT); lbSync(); } return; } flush(); const mine = (S.claims || []).filter(x => x.st === 'open').map(x => x.pid); if (mine.length) crowdPull(mine, true); }); const l = linkIn(); if (l) openLink(l); }
   else connect();
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
-window.__rw = {verdictCheck, crowd, VERD, keyWords, wikiLink, S:() => S, B, daySet, lookup, suggest, rarity, TODAY, timeUp:() => { if (TM) TM.end = Date.now(); }, hurry:() => { if (TM) TM.end = Date.now() + 4500; }, amb:() => amb.on, rankUp, kurl, jamStop:() => jamStop(), JAM_ID:() => JAM_ID};
+window.__rw = {LB, lbSync, lbBoot, mergeSave, processPending, verdictCheck, crowd, VERD, keyWords, wikiLink, S:() => S, B, daySet, lookup, suggest, rarity, TODAY, timeUp:() => { if (TM) TM.end = Date.now(); }, hurry:() => { if (TM) TM.end = Date.now() + 4500; }, amb:() => amb.on, rankUp, kurl, jamStop:() => jamStop(), JAM_ID:() => JAM_ID};
 
 /* ---------- hook: one line on what the game is, after the first splash of the day ---------- */
 let hooked = false;
@@ -1956,6 +2255,7 @@ function hook(){
 /* ---------- splash ---------- */
 (function splash(){
   const sp = $('splash'); if (!sp) return;
+  if ($('judge').classList.contains('on')) { sp.remove(); return; }
   if (RM || !window.FLIT || window.claude?.hot?.data?.scr === 'play') { sp.remove(); let sn = ''; try { sn = localStorage.getItem('rewire.splash'); localStorage.setItem('rewire.splash', String(TODAY)); } catch (e) {} if (RM && sn !== String(TODAY)) setTimeout(hook, 300); return; }
   let st = 0; try { st = Math.min(4, rankOf(S.xp)); } catch (e) {}
   const img = $('spImg'); img.src = kurl(st, 'happy'); $('spNo').textContent = 'No.' + TODAY;
