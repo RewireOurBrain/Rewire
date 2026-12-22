@@ -80,7 +80,7 @@
 #reveal.instant .ladder,#reveal.instant .rungs.chips i,#reveal.instant .rungs.chips i b,#reveal.instant #rDetW{transition:none}
 #rDet{margin-top:10px!important;padding:12px 14px}
 #rFact{font:600 17px/1.35 var(--T)!important}
-#rRare{font:500 14px/1.35 var(--T);margin-top:8px}#rRare b{font-weight:700}
+#rFact:empty{display:none}#rFact:empty+*{margin-top:0!important}#rRare{font:500 14px/1.35 var(--T);margin-top:8px}#rRare b{font-weight:700}
 #rDistL{margin-top:10px!important;letter-spacing:0}
 #reveal .dist{gap:4px 8px;margin-top:6px}
 body #app{overflow:clip}
@@ -1818,7 +1818,7 @@ function showReveal(p, a, hit, src, prevCombo, boss, newTape){
       const cand = [];
       for (let t = Math.max(2, a.tier + 1); t <= 4; t++) (p.a[t - 1] || []).forEach(x => { const k = norm(first(x)); if (k !== a.key) cand.push(first(x)); });
       const nk0 = Object.keys(p._notes || {})[0], nl0 = nk0 ? ((idx(p)[nk0] || {}).label || nk0) : '';
-      $('rFact').innerHTML = note ? esc(note) : nk0 ? '<b>' + esc(nl0.charAt(0).toUpperCase() + nl0.slice(1)) + '</b>: ' + esc(p._notes[nk0]) : esc(p.t);
+      $('rFact').innerHTML = note ? esc(note) : nk0 ? '<b>' + esc(nl0.charAt(0).toUpperCase() + nl0.slice(1)) + '</b>: ' + esc(p._notes[nk0]) : '';
       $('rCould').innerHTML = ''; const rc = cand.find(x => note || norm(x) !== nk0); rare = rc && a.tier < 4 ? 'Rarer answer: <b>' + esc(rc) + '</b>' : '';
     }
   }
