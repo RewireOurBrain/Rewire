@@ -61,6 +61,44 @@
 .moreb{display:block;margin-top:10px;text-decoration:underline;background:none;border:0;padding:0;color:inherit;cursor:pointer}
 #reveal.climb .moreb,#reveal.climb .could{visibility:hidden}
 .card.unch{margin-top:12px;color:var(--ink);background:var(--paper);border-style:dashed}
+
+/* v33 reveal: after the climb the tracker settles into a thin strip and the breakdown opens by itself */
+#rMoreB{display:none}
+.rungs.chips i{transition:padding .35s ease,opacity .35s ease,border-radius .35s ease}
+.rungs.chips i b{max-height:22px;overflow:hidden;transition:max-height .35s ease,opacity .25s ease,margin .35s ease}
+.ladder{transition:padding .35s ease}
+#reveal.settled .ladder{padding:10px 12px;margin-top:10px}
+#reveal.settled #rOdds{font-size:19px}
+#reveal.settled .rungs.chips{margin:8px 0 2px;gap:5px}
+#reveal.settled .rungs.chips i{padding:2px 2px;border-radius:7px}
+#reveal.settled .rungs.chips i b{max-height:0;margin:0;opacity:0}
+#reveal.settled .rungs.chips i.on{outline-width:2px;outline-offset:1px}
+#reveal.settled .rungs.chips i span,#reveal.settled .rungs.chips i.on span{font-size:9.5px}
+#rDetW{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .45s cubic-bezier(.2,.8,.3,1),opacity .3s ease .1s}
+#rDetW>div{overflow:hidden;min-height:0}
+#reveal.settled #rDetW{grid-template-rows:1fr;opacity:1}
+#reveal.instant .ladder,#reveal.instant .rungs.chips i,#reveal.instant .rungs.chips i b,#reveal.instant #rDetW{transition:none}
+#rDet{margin-top:10px!important;padding:12px 14px}
+#rFact{font:600 17px/1.35 var(--T)!important}
+#rRare{font:500 14px/1.35 var(--T);margin-top:8px}#rRare b{font-weight:700}
+#rDistL{margin-top:10px!important;letter-spacing:0}
+#reveal .dist{gap:4px 8px;margin-top:6px}
+body #app{overflow:clip}
+#rQuest{margin-top:10px!important}#rQuest .card{padding:8px 12px}#rQuest .card svg{width:64px;height:auto;flex:none}#rQuest .card .disp{font-size:18px!important;margin-top:2px!important}
+#reveal.settled #rPts{line-height:1}
+#rNext{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:6;flex:none}
+/* the breakdown uses one hue only: the result's own rarity colour, darker = more common, full strength = you */
+#reveal{--r0:#7A736B;--r1:#A9A39B;--r2:#BEB8B0;--r3:#D1CBC3;--r4:#DDD8D0;}
+#reveal.b1,#reveal.b2,#reveal.b3{--r0:#3C7471;--r1:#83A49F;--r2:#A2B9B3;--r3:#BECCC5;--r4:#D1D8D1;}
+#reveal.b4{--r0:#695290;--r1:#9F8EB2;--r2:#B7A9C1;--r3:#CCC1CE;--r4:#DAD1D7;}
+#reveal.b5{--r0:#9D4616;--r1:#BF8766;--r2:#CEA48A;--r3:#DBBEAA;--r4:#E4CFBF;}
+#reveal.b6,#reveal.b7,#reveal.t5{--r0:#8A6410;--r1:#B39A62;--r2:#C5B287;--r3:#D6C7A8;--r4:#E0D5BE;}
+#rDist em{border-color:var(--r0);background:#FBF8F2}
+#rDist em i{border-radius:0 2px 2px 0}
+#rDist em.me{border:2px solid var(--ink);height:14px}
+#rDist .me,#rDist .yu{font-weight:700}
+#rDist .yu{display:flex;gap:5px}#rDist .yu b{overflow:hidden;text-overflow:ellipsis;min-width:0;font-weight:700}#rDist .yu i{flex:none;font-style:normal}
+@media (prefers-reduced-motion:reduce){.ladder,.rungs.chips i,.rungs.chips i b,#rDetW{transition:none}}
 </style>
 <style>
 :root{--paper:#F6F1E9;--paper2:#ECE5D9;--ink:#2B2724;--terra:#E38C6A;--apri:#F3A98B;--teal:#A9D2D3;--sky:#CFDDF0;--mus:#F3D98F;--lil:#D6C9EE;--deep:#1C3436;--plum:#2A2440;--grey:#B9B0A3;
@@ -462,14 +500,15 @@ body:has(#splash) #fT .bub{opacity:0}#fT .bub{transition:opacity .3s}
  <div class="row" style="margin-top:10px;align-items:flex-end"><p class="lab" id="rSub"></p><p class="px" id="rPts" style="font-size:26px;white-space:nowrap"></p></div>
  <div class="ladder" id="rLadder" hidden><p id="rOdds"></p><div class="rungs chips" id="rRungs"></div><p class="twist" id="rTwist" hidden></p><p class="could" id="rCould"></p><button type="button" class="lab moreb" id="rMoreB">More: full breakdown ▾</button></div>
  <div class="card unch" id="rUnch" hidden><p class="disp" style="font-size:22px;line-height:1.15">We couldn't check this one yet</p><p style="font:600 15px/1.4 var(--T);margin-top:8px">The AI judge is busy. We’re asking it again while you play. If your answer fits, its points land by themselves.</p><p class="lab" style="margin-top:10px">Wrong answers can't score</p></div>
- <div class="card" id="rDet" style="margin-top:12px;color:var(--ink);background:var(--paper)">
+ <div id="rDetW"><div><div class="card" id="rDet" style="margin-top:12px;color:var(--ink);background:var(--paper)">
   <p id="rFact" style="font:600 15px/1.4 var(--T)"></p>
+  <p id="rRare" hidden></p>
   <div id="rDetX">
   <p class="lab" style="margin-top:12px" id="rDistL">— How common</p>
   <div class="dist" id="rDist"></div>
   </div>
   <p class="lab" id="rMore" style="margin-top:10px"></p>
- </div>
+ </div></div></div>
  <div id="rQuest" style="margin-top:12px"></div>
 
  <button class="btn sm alt" id="rLook" hidden style="margin:12px 0"></button>
@@ -1682,8 +1721,8 @@ function runClimb(sc, band, done){
   sc.classList.add('climb'); tk.hidden = false;
   rungs.forEach(r => r.className = '');
   let k = 0, over = false;
-  const finish = () => { if (over) return; over = true; clearTimeout(climbT); sc.removeEventListener('click', skip, true); rungs.forEach((r, j) => r.className = final[j]); sc.classList.remove('climb'); tk.hidden = true; done(); };
-  const skip = e => { e.stopPropagation(); e.preventDefault(); finish(); };
+  let sk = false; const finish = () => { if (over) return; over = true; clearTimeout(climbT); sc.removeEventListener('click', skip, true); rungs.forEach((r, j) => r.className = final[j]); sc.classList.remove('climb'); tk.hidden = true; done(sk); };
+  const skip = e => { e.stopPropagation(); e.preventDefault(); sk = true; finish(); };
   sc.addEventListener('click', skip, true);
   const step = () => {
     if (over) return;
@@ -1698,11 +1737,19 @@ function runClimb(sc, band, done){
   climbT = setTimeout(step, 220);
 }
 let lastRev = null;
+/* the result is out: shrink the tracker to a strip and open the breakdown (a tap brings it forward) */
+let setT = null;
+function settle(sc, ms){
+  clearTimeout(setT); sc.onclick = null;
+  const go = () => { clearTimeout(setT); sc.onclick = null; sc.classList.add('settled'); };
+  if (!ms) return go();
+  sc.onclick = go; setT = setTimeout(go, ms);
+}
 
 /* ---------- reveal ---------- */
 const seen = {};
 function showReveal(p, a, hit, src, prevCombo, boss, newTape){
-  const sc = $('reveal'); show('reveal');
+  const sc = $('reveal'); clearTimeout(setT); show('reveal');
   const yShare = src ? src.share : TYPICAL[Math.max(1, a.tier)];
   const band = a.tier >= 1 && a.tier <= 4 && !a.pending && !hit.unchecked ? tb(bandOf(a, yShare)) : null;
   sc.className = 'scr on t' + a.tier + (band ? ' b' + band.id : '');
@@ -1726,9 +1773,9 @@ function showReveal(p, a, hit, src, prevCombo, boss, newTape){
   if (a.pending) parts.push('Claude couldn\'t be reached · it will be scored next time you play');
   if (SUPA && LB.on && cur.mode === 'road' && a.tier >= 1 && a.lbNew === false) parts.push('Used before · no leaderboard points');
   if (hit.crowd) parts.push('Added by players · ' + hit.said + ' have said it');
-  else if (hit.judged && !hit.unchecked) parts.push(hit.second ? 'Second look · the judge changed its mind' : hit.ai ? 'Judged by AI' : APP ? 'Not on our list yet' : 'Judged by Claude');
+  else if (hit.judged && !hit.unchecked) parts.push(hit.second ? 'Second look · the judge changed its mind' : hit.ai || !APP ? '' : 'Not on our list yet');
   if (hit.wiki && a.tier <= 2) parts.push('Wikipedia links it to “' + hit.wiki.kw + '”');
-  $('rSub').textContent = parts.join(' · ');
+  $('rSub').textContent = parts.filter(Boolean).join(' · ');
   $('rPts').textContent = a.pending ? '…' : '+' + (a.pts + (a.cb || 0));
   const tw = $('rTwist');
   if (tw) {
@@ -1756,24 +1803,27 @@ function showReveal(p, a, hit, src, prevCombo, boss, newTape){
   const share = k => useCrowd ? 100 * (c.k[k] || 0) / c.n : (e[k] ?? 0);
   const commons = (p.a[0] || []).map(x => norm(first(x))).sort((x, y) => share(y) - share(x)).slice(0, 3);
   const rows = commons.filter(k => k !== a.key).slice(0, 3).map(k => ({k, l:(idx(p)[k] || {}).label || k, s:share(k), you:false}));
-  if (a.tier > 0 || a.pending) rows.push({k:a.key, l:a.label + ' ◀ you', s:src ? src.share : TYPICAL[Math.max(1, a.tier)], you:true});
+  if (a.tier > 0 || a.pending) rows.push({k:a.key, l:a.label, s:src ? src.share : TYPICAL[Math.max(1, a.tier)], you:true});
   const mx = Math.max(...rows.map(r => r.s), 1);
-  $('rDist').innerHTML = rows.map(r => `<span>${esc(r.l)}</span><em><i style="width:${Math.max(3, 100 * r.s / mx)}%;background:${r.you ? 'var(--terra)' : 'var(--paper2)'}"></i></em><span class="r">${r.s < 1 ? '<1' : Math.round(r.s)}%</span>`).join('');
-  $('rDistL').textContent = useCrowd ? '— How common · from ' + c.n + ' real answers' + (SUPA ? ' by players' : '') : '— How common · estimated (real data starts at ' + CROWD_MIN + ' answers, ' + (c ? c.n : 0) + ' so far)';
+  $('rDist').innerHTML = rows.map((r, j) => `<span class="${r.you ? 'yu' : ''}">${r.you ? '<b>' + esc(r.l) + '</b><i>◀ you</i>' : esc(r.l)}</span><em class="${r.you ? 'me' : ''}"><i style="width:${Math.max(3, 100 * r.s / mx)}%;background:var(--r${r.you ? 0 : j + 1})"></i></em><span class="r${r.you ? ' me' : ''}">${r.s < 1 ? '<1' : Math.round(r.s)}%</span>`).join('');
+  $('rDistL').textContent = (useCrowd ? 'From ' + c.n + ' real answers' : 'Estimate until ' + CROWD_MIN + ' answers') + (cur.mode !== 'road' && band ? ' · verdict tomorrow' : '');
+  let rare = '';
   const lad = $('rLadder');
   if (lad) {
     lad.hidden = !band;
     if (band) {
       const est = !(src && src.src === 'crowd'), ci = chipIx(band);
-      $('rOdds').innerHTML = (est ? 'About ' : '') + '1 in ' + oneIn(yShare).toLocaleString() + ' ' + (est ? 'say ' : 'players said ') + esc(a.label) + '<small>' + (est ? 'Our estimate · ' + (c ? c.n : 0) + ' answer' + ((c ? c.n : 0) === 1 ? '' : 's') + ' so far · real counts from ' + CROWD_MIN : 'From ' + c.n + ' real answers') + (cur.mode !== 'road' ? ' · verdict tomorrow' : '') + '</small>';
+      $('rOdds').innerHTML = (est ? 'About ' : '') + '1 in ' + oneIn(yShare).toLocaleString() + ' ' + (est ? 'say ' : 'players said ') + esc(a.label);
       $('rRungs').innerHTML = CHIP.map((id, j) => `<i class="${j === ci ? 'on' : ''}${j === 3 ? ' dk' : ''}" style="--c:var(--b${id})"><span>${esc(BANDS[id - 1].n)}</span><b>+${CHIP_PTS[j]}</b></i>`).join('');
       const cand = [];
       for (let t = Math.max(2, a.tier + 1); t <= 4; t++) (p.a[t - 1] || []).forEach(x => { const k = norm(first(x)); if (k !== a.key) cand.push(first(x)); });
-      $('rCould').innerHTML = cand.length && a.tier < 4 ? 'Rarer route: <b>' + esc(cand[0]) + '</b>' : '';
+      const nk0 = Object.keys(p._notes || {})[0], nl0 = nk0 ? ((idx(p)[nk0] || {}).label || nk0) : '';
+      $('rFact').innerHTML = note ? esc(note) : nk0 ? '<b>' + esc(nl0.charAt(0).toUpperCase() + nl0.slice(1)) + '</b>: ' + esc(p._notes[nk0]) : esc(p.t);
+      $('rCould').innerHTML = ''; const rc = cand.find(x => note || norm(x) !== nk0); rare = rc && a.tier < 4 ? 'Rarer answer: <b>' + esc(rc) + '</b>' : '';
     }
   }
   const det = $('rDet'), mb = $('rMoreB');
-  if (det) { det.hidden = !!band || !!hit.unchecked; $('rDetX').hidden = !band; mb.hidden = !band; mb.textContent = 'More: full breakdown ▾'; }
+  if (det) { det.hidden = !!hit.unchecked; $('rDetX').hidden = !band; if (mb) mb.hidden = true; $('rRare').innerHTML = rare; $('rRare').hidden = !rare; }
   const un = $('rUnch'); if (un) un.hidden = !hit.unchecked;
   const found = new Set(S.tapes.filter(t => t.pid === p.id).map(t => norm(t.w)));
   const hidden = (p.a[3] || []).filter(x => !found.has(norm(first(x)))).length;
@@ -1804,11 +1854,10 @@ function showReveal(p, a, hit, src, prevCombo, boss, newTape){
   let line = pick(pool); if (a.tier === 4 && Math.random() < .5 && !cres) line = VOICE[stageOf()];
   flit('fR', cres === 'hit' ? 'smug' : cres === 'clever' ? 'oops' : mood, line, a.tier >= 3 || cres === 'hit');
   };
-  if (band && !RM && !a.pending && !sc.classList.contains('fast')) runClimb(sc, band, land);
-  else land();
+  if (band && !RM && !a.pending && !sc.classList.contains('fast')) runClimb(sc, band, skipped => { land(); settle(sc, skipped ? 0 : 650); });
+  else { sc.classList.add('instant'); land(); settle(sc, 0); }
 }
 $('rLook') && $('rLook').addEventListener('click', secondLook);
-$('rMoreB') && $('rMoreB').addEventListener('click', () => { const d = $('rDet'); d.hidden = !d.hidden; $('rMoreB').textContent = d.hidden ? 'More: full breakdown ▾' : 'Less ▴'; if (!d.hidden) d.scrollIntoView({block:'nearest', behavior:RM ? 'auto' : 'smooth'}); });
 $('rNext').addEventListener('click', () => {
   if (cur.mode === 'road') { if (cur.lives <= 0) return endRoad(); return openPrompt(false); }
   if (cur.ans.length >= total()) return endRun();
