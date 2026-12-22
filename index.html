@@ -369,6 +369,7 @@ body:has(#splash) #fT .bub{opacity:0}#fT .bub{transition:opacity .3s}
 @keyframes hkbg{0%{background:rgba(246,241,233,0)}4%,92%{background:rgba(246,241,233,.94)}100%{background:rgba(246,241,233,0)}}
 @media (prefers-reduced-motion:reduce){#hook{animation:none;background:rgba(246,241,233,.94)}.hk-t span.c,.hk-s{animation:hkfade .3s ease-out both!important}@keyframes hkfade{from{opacity:0}}}
 /* v32: names and leaderboard */
+.mark{display:inline-block;width:20px;height:20px;margin-left:6px;vertical-align:-4px;shape-rendering:crispEdges}#tMe .mark{width:15px;height:15px;margin-left:4px;vertical-align:-3px}
 .lnk{text-decoration:underline;min-height:32px;padding:0}
 .lbStrip{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:12px;padding:9px 14px;border:1.5px solid var(--ink);border-radius:14px;background:var(--teal);min-height:58px}
 .lbStrip .disp{font-size:28px;flex:none;line-height:1;text-transform:none}.lsM{flex:1}.lsM b{opacity:1;display:block}.lsM span{display:block;font:600 14px/1.3 var(--T);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -974,7 +975,7 @@ async function lbPull(which = 'week', force){
   if (!SUPA) return null;
   if (!force && LB[which] && Date.now() - LB.t < 45000) return LB[which];
   const rows = await rpc('rw_board', {p_dev:devId(), p_from:which === 'week' ? wkFrom() : 0, p_today:TODAY});
-  LB[which] = rows || []; LB.on = true; LB.t = Date.now(); return LB[which];
+  LB[which] = rows || []; const own = LB[which].find(r => r.me); if (own && S.me && !!S.me.c !== (own.badge === 'creator')) { S.me.c = own.badge === 'creator'; keepLocal(); } LB.on = true; LB.t = Date.now(); return LB[which];
 }
 const place = rows => { const i = (rows || []).findIndex(r => r.me); return i < 0 ? null : {i, r:rows[i], up:rows.slice(0, i).reverse().find(x => x.pts > rows[i].pts) || null, dn:rows[i + 1] || null}; };
 function gapLine(pl){
@@ -999,7 +1000,7 @@ async function lbBoot(){
 }
 function renderStrip(){
   const el = $('tBoard'); if (!el) return;
-  $('tMeL').textContent = S.me ? 'Player' : 'Game'; $('tMe').textContent = S.me ? S.me.name : 'Rewire';
+  $('tMeL').textContent = S.me ? 'Player' : 'Game'; $('tMe').innerHTML = S.me ? esc(S.me.name) + (mine0() ? MARK : '') : 'Rewire';
   el.hidden = !(SUPA && LB.on); const wk = $('tWknd'); if (wk) wk.hidden = !el.hidden && JAM_ID == null;   // on weekdays the board takes the Jam's slot
   $('title').classList.toggle('two', !el.hidden && !wk.hidden);
   if (el.hidden) return;
@@ -1016,7 +1017,7 @@ function renderBoard(){
   if (rows) $('bList').innerHTML = rows.map((r, i) => {
     const gap = i && r.pos - rows[i - 1].pos > 1 && r.me && i >= 50 ? '<li class="lbgap" aria-hidden="true">···</li>' : '';
     const sub = r.fresh && !r.pts ? 'Just joined' : r.n >= 7 ? '✓ Done today' : r.n > 0 ? 'Playing · ' + r.n + '/7' : 'Not played today';
-    return gap + `<li class="lbr${r.me ? ' me' : ''}${r.pos === 1 && r.pts ? ' top' : ''}"><span class="disp lbp">${r.pos}</span>${face(r)}<span class="lbn"><b>${esc(r.name)}${r.me ? ' <em>you</em>' : ''}</b><span class="lab">${sub}</span></span><span class="disp lbs">${r.pts}</span></li>`; }).join('') || '<li class="lab" style="padding:18px 4px">Nobody on the board yet. Be the first.</li>';
+    return gap + `<li class="lbr${r.me ? ' me' : ''}${r.pos === 1 && r.pts ? ' top' : ''}"><span class="disp lbp">${r.pos}</span>${face(r)}<span class="lbn"><b>${esc(r.name)}${r.badge === 'creator' ? MARK : ''}${r.me ? ' <em>you</em>' : ''}</b><span class="lab">${r.badge === 'creator' ? 'No.0 · ' : ''}${sub}</span></span><span class="disp lbs">${r.pts}</span></li>`; }).join('') || '<li class="lab" style="padding:18px 4px">Nobody on the board yet. Be the first.</li>';
   const r = runToday(), done = r && r.done, b = $('bGo');
   $('bGapT').textContent = !S.me ? 'Put your name up' : pl ? gapLine(pl) : '';
   $('bGapS').textContent = !S.me ? 'Your points so far come with you.' : done ? 'Today’s seven are done. New answers on the Open road still score.' : 'Today’s seven are waiting.';
@@ -1031,6 +1032,13 @@ async function openBoard(back){
   if (S.me && lbAgain) { clearTimeout(lbT); await lbSync(); }
   await go(true); clearInterval(bT); bT = setInterval(() => { if (!$('board').classList.contains('on')) return clearInterval(bT); if (!document.hidden) go(true); }, 60000);
 }
+/* the creator's mark: a tiny pixel Kitsu. The flag lives in the database and no call from the game can set it. */
+const MARK = (() => {
+  const P = {o:'#EE8A4A', d:'#5B2E2A', w:'#FBEBD8', k:'#2B2724', y:'#F3D98F'}, G = ['.d.......d.', '.dd.....dd.', '.doo...ood.', '.ooooooooo.', '.ooooyoooo.', '.okoooooko.', '.wkwooowkw.', '.wwwwkwwww.', '..wwwwwww..', '....www....'];
+  const px = G.flatMap((row, y) => [...row].map((c, x) => P[c] ? `<rect x="${x + 2}" y="${y + 2}" width="1.02" height="1.02" fill="${P[c]}"/>` : '')).join('');
+  return `<svg class="mark" viewBox="0 0 15 15" role="img" aria-label="Creator of Rewire"><rect width="15" height="15" rx="4" fill="#2A2440"/>${px}</svg>`;
+})();
+const mine0 = () => !!(S.me && S.me.c);
 /* names */
 const NAME_ERR = {bad:'Use 2 to 12 letters or numbers', taken:'Someone already has that name', rude:'Pick a different name', slow:'Too many new names from here today. Try tomorrow.'};
 const newCode = () => { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', out = []; while (out.length < 12) { const b = crypto.getRandomValues(new Uint8Array(1))[0]; if (b < 248) out.push(A[b % 31]); } return out.join('').replace(/(.{4})(?=.)/g, '$1-'); };
@@ -1049,7 +1057,7 @@ function nameSheet(after){
     try {
       const code = had ? S.me.code : newCode(), r = await rpc('rw_join', {p_dev:devId(), p_name:nm, p_code:code});
       if (!r || r.err) { er.textContent = NAME_ERR[r && r.err] || 'That didn’t save. Try again.'; shake($('nmI')); b.disabled = false; b.textContent = 'Save name'; return; }
-      S.me = {name:r.name, id:r.id, code}; if (!had) S.lbs = {}; save(); SFX.quest(); clearTimeout(lbT); lbAgain = 2; await lbSync(); await lbPull('week', true).catch(() => {});
+      S.me = {name:r.name, id:r.id, code, c:had && S.me.c}; if (!had) S.lbs = {}; save(); SFX.quest(); clearTimeout(lbT); lbAgain = 2; await lbSync(); await lbPull('week', true).catch(() => {});
       renderTitle(); if ($('board').classList.contains('on')) openBoard(LB.back); if ($('tally').classList.contains('on')) renderPlace();
       if (had) { closeSheet(); toast('You’re ' + S.me.name + ' now'); } else codeShow(true);
     } catch (x) { er.textContent = 'No connection. Try again in a moment.'; b.disabled = false; b.textContent = 'Save name'; }
@@ -2063,7 +2071,7 @@ function rankUp(i){
 }
 function settings(){
   sheet(`<p class="disp" style="font-size:30px">Settings</p>
-  ${SUPA && LB.on ? (S.me ? `<div class="card" style="margin-top:12px"><div class="row"><span><span class="lab"><b>Playing as</b></span><b style="font:400 22px var(--D)">${esc(S.me.name)}</b></span><button class="lab lnk" id="stN">Change</button></div><div class="row" style="margin-top:8px"><button class="lab lnk" id="stC">Show my Kitsu code</button><button class="lab lnk" id="stF">Leave the board</button></div></div>` : `<div class="row" style="margin-top:12px;gap:8px"><button class="btn sm" id="stN" style="flex:1">Add my name</button><button class="btn sm alt" id="stK" style="flex:1">I have a code</button></div>`) : ''}
+  ${SUPA && LB.on ? (S.me ? `<div class="card" style="margin-top:12px"><div class="row"><span><span class="lab"><b>Playing as</b></span><b style="font:400 22px var(--D)">${esc(S.me.name)}${mine0() ? MARK : ''}</b></span><button class="lab lnk" id="stN">Change</button></div><div class="row" style="margin-top:8px"><button class="lab lnk" id="stC">Show my Kitsu code</button><button class="lab lnk" id="stF">Leave the board</button></div></div>` : `<div class="row" style="margin-top:12px;gap:8px"><button class="btn sm" id="stN" style="flex:1">Add my name</button><button class="btn sm alt" id="stK" style="flex:1">I have a code</button></div>`) : ''}
   <label class="row" style="margin-top:14px;min-height:44px"><span>Sound effects</span><input type="checkbox" id="setSound" ${S.sound ? 'checked' : ''} style="width:22px;height:22px"></label>
   <label class="row" style="min-height:44px"><span>Background music during runs</span><input type="checkbox" id="setMusic" ${S.music ? 'checked' : ''} style="width:22px;height:22px"></label>
   <label class="row" style="min-height:44px"><span>Haptics (iPhone and Android)</span><input type="checkbox" id="setHap" ${S.haptic !== false ? 'checked' : ''} style="width:22px;height:22px"></label>
