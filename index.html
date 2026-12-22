@@ -1137,20 +1137,21 @@ async function secondLook(){
   nx.disabled = false; b.disabled = false;
   if (!v) { b.textContent = 'Judge is busy · try again'; return; }
   cur.looks = (cur.looks || 0) + 1;
-  const wild = !v.valid && !!v.wildcard, t = wild ? 5 : v.valid ? Math.min(4, Math.max(1, Math.round(+v.tier || 1))) : 0;
-  const J = (S.judged[p.id] || (S.judged[p.id] = {}))[norm(a.raw)] = {valid:!!v.valid, wild, tier:t === 5 ? 1 : t, canonical:String(v.canonical || a.raw).slice(0, 40), reason:String(v.reason || '').slice(0, 140), fact:String(v.fact || '').slice(0, 180), ai:true, looked:true};
+  const J = keepVerdict(p, a.raw, v); J.looked = true;
+  const h = judgedHit(p, a.raw, J), dup = h.tier > 0 && mode !== 'road' && sameKey(cur.ans, h, a) >= 0, t = dup ? 0 : hitTier(p, h), wild = t === 5;
+  if (dup) J.reason = 'Counts as ' + h.label + ' · already used';
   if (!t || (wild && (cur.wild || 0) >= WILD_MAX)) {
     r.hit = Object.assign({}, r.hit, {reason:t ? 'Wildcard limit reached · ' + WILD_MAX + ' per run' : 'Second look · still no. ' + J.reason, limit:!!t}); save();
     $('rSub').textContent = r.hit.reason; b.hidden = true; SFX[0](); flit('fR', 'meh', 'Two looks. Same answer.'); return;
   }
   let pts = TIERS[t].pts; if (boss) pts *= 3; if (mode === 'bonus') pts = Math.ceil(pts / 2);
-  a.tier = t; a.pts = pts; a.label = J.canonical; a.key = norm(J.canonical); cur.score += pts; cur.combo = r.prevCombo; addXp(mode === 'road' ? pts / 2 : pts);
+  a.tier = t; a.pts = pts; a.label = h.label; a.key = h.key; cur.score += pts; cur.combo = r.prevCombo; addXp(mode === 'road' ? pts / 2 : pts);
   if (r.lifeLost) { cur.lives++; r.lifeLost = false; }
   if (wild) cur.wild = (cur.wild || 0) + 1; else { a.b = bandOf(a, TYPICAL[t]).id; a.ck = stem(a.key); pushPick(p.id, stem(a.key)); }
   const rk = S.rk || (S.rk = {}), ak = ansKey(p, a.key); a.lbNew = !rk[ak]; if (mode === 'road' && a.lbNew) roadPts(pts / 2); rk[ak] = 1;
   let tape = false; if (t >= 3 && !S.tapes.some(x => x.pid === p.id && norm(x.w) === a.key)) { S.tapes.push({pid:p.id, w:a.label, tier:t, d:TODAY}); tape = true; }
   checkQuests(); checkWard(); save(); lbSoon(false);
-  r.hit = {tier:t, key:a.key, label:a.label, fact:J.fact, reason:J.reason, judged:true, wild, ai:true, second:true};
+  r.hit = {tier:t, key:a.key, label:a.label, fact:J.fact, reason:J.reason, judged:true, wild, ai:true, second:true, as:h.as};
   showReveal(p, a, r.hit, null, 1, boss, tape);
 }
 /* answers players scored themselves in older versions: forget the verdicts, and keep their points off the leaderboard */
@@ -1446,9 +1447,9 @@ function openPrompt(withStage){
 }
 /* ---------- timer ---------- */
 let TM = null;
-function startTimer(sec){
+function startTimer(sec, left){
   stopTimer(); if (S.relaxed || !$('play').classList.contains('on')) return;
-  TM = {end:Date.now() + sec * 1000, sec, last:-1, idle:Date.now(), nudged:false};
+  TM = {end:Date.now() + (left || sec * 1000), sec, last:-1, idle:Date.now(), nudged:false};
   const f = $('pFuseI'); f.style.transition = 'none'; f.style.width = '100%'; void f.offsetWidth; f.style.transition = '';
   const step = () => {
     if (!TM) return;
@@ -1496,11 +1497,35 @@ function lockIn(){
   unknown(raw);
 }
 function shake(el){ el.classList.remove('shake'); el.offsetWidth; el.classList.add('shake'); buzz([20, 40, 20]); }
+/* ---------- what a judge's verdict is worth ----------
+   "Chinese kettle" counts as "kettle": the judge names the plain item, and if that's on the question's own list it scores as listed. */
+const JV = 6;   // judge rules version; verdicts saved on the phone under older rules are asked again
+function keepVerdict(p, raw, v){
+  return (S.judged[p.id] || (S.judged[p.id] = {}))[norm(raw)] = {valid:!!v.valid, wild:!v.valid && !!v.wildcard, tier:Math.min(4, Math.max(1, Math.round(+v.tier || 3))), canonical:String(v.canonical || raw).slice(0, 40), reason:String(v.reason || '').slice(0, 140), fact:String(v.fact || '').slice(0, 180), wiki:v.wiki || null, unchecked:!!v.unchecked, ai:!!v.ai, base:!!v.base, jv:v.jv || 0};
+}
+function savedVerdict(p, raw){ const J = (S.judged[p.id] || {})[norm(raw)]; return J && (!J.ai || J.jv === JV) ? J : null; }
+function judgedHit(p, raw, J){
+  const label = J.canonical || raw, key = norm(label), as = J.base && key !== norm(raw) ? raw.trim().slice(0, 40) : '';
+  if (J.valid) {
+    const L = J.ai ? lookup(p, label) : null;
+    return L ? Object.assign({}, L, {fact:J.fact, as, listed:true}) : {tier:J.tier, key, label, fact:J.fact, judged:true, wiki:J.wiki, unchecked:J.unchecked, ai:J.ai, as};
+  }
+  return J.wild ? {tier:5, key, label, fact:J.fact, reason:J.reason, judged:true, wild:true, ai:J.ai} : {tier:0, key:norm(raw), label:raw, reason:J.reason};
+}
+const hitTier = (p, h) => h.listed ? rarity(p, SUPA ? ckey(h) : h.key, h.tier).tier : h.tier;
+const sameKey = (list, h, me) => list.findIndex(a => a !== me && !a.timeout && stem(a.key || '') === stem(h.key));
 async function unknown(raw){
   const p = B[cur.pids[cur.ans.length % cur.pids.length]], n = norm(raw);
-  const J = (S.judged[p.id] || {})[n];
-  const wildHit = W => ({tier:5, key:norm(W.canonical || raw), label:W.canonical || raw, fact:W.fact, reason:W.reason, judged:true, wild:true, ai:W.ai});
-  if (J) return J.valid ? finalize({tier:J.tier, key:norm(J.canonical || raw), label:J.canonical || raw, fact:J.fact, judged:true, wiki:J.wiki, unchecked:J.unchecked, ai:J.ai}, raw) : J.wild ? finalize(wildHit(J), raw) : finalize({tier:0, key:n, label:raw, reason:J.reason}, raw);
+  const left = TM ? TM.end - Date.now() : 0, sec = TM ? TM.sec : 0;
+  const settle = J => {
+    const h = judgedHit(p, raw, J), u = h.tier && cur.mode !== 'road' ? sameKey(cur.ans, h) : -1;
+    if (u < 0) return finalize(h, raw);
+    const why = (h.as ? 'Counts as ' + h.label + ' · used' : 'Used') + ' on prompt ' + (u + 1);
+    if (!S.relaxed && left <= 0) return finalize({tier:0, key:n, label:raw, reason:why}, raw);   // time was already up
+    $('pLock').disabled = false; $('pLock').textContent = 'Lock in'; $('pNote').textContent = why + ' · try another'; shake($('ans')); $('ans').focus(); flit('fP', 'idle');
+    if (left > 0) startTimer(sec, left);
+  };
+  const J = savedVerdict(p, raw); if (J) return settle(J);
   stopTimer(); flit('fP', 'think');
   busy = true; $('pLock').disabled = true; $('pLock').textContent = 'Scanning…';
   $('pNote').textContent = APP ? (SUPA ? 'Not on the known list · the AI judge is checking it' : 'Not on the known list · checking it') : 'Not on the known list · Claude is checking it';
@@ -1513,10 +1538,7 @@ async function unknown(raw){
   if (APP && v && v.valid && !v.ai) { $('pNote').textContent = 'Not on the known list · checking Wikipedia'; try { v.wiki = await wikiLink(p, raw); } catch (e) { v.wiki = null; } if (!v.wiki) { v.tier = 1; v.unchecked = true; } }
   busy = false;
   if (v && typeof v.valid === 'boolean') {
-    const t = Math.min(4, Math.max(1, Math.round(+v.tier || 3)));
-    (S.judged[p.id] || (S.judged[p.id] = {}))[n] = {valid:v.valid, wild:!v.valid && !!v.wildcard, tier:t, canonical:String(v.canonical || raw).slice(0, 40), reason:String(v.reason || '').slice(0, 140), fact:String(v.fact || '').slice(0, 180), wiki:v.wiki || null, unchecked:!!v.unchecked, ai:!!v.ai};
-    const J2 = S.judged[p.id][n];
-    return J2.valid ? finalize({tier:J2.tier, key:norm(J2.canonical), label:J2.canonical, fact:J2.fact, judged:true, wiki:J2.wiki, unchecked:J2.unchecked, ai:J2.ai}, raw) : J2.wild ? finalize(wildHit(J2), raw) : finalize({tier:0, key:n, label:raw, reason:J2.reason}, raw);
+    return settle(keepVerdict(p, raw, v));
   }
   finalize({tier:0, key:n, label:raw, pending:true}, raw);
 }
@@ -1561,30 +1583,29 @@ async function pendingPass(){
     if (!v || typeof v.valid !== 'boolean') return;
     if (!S.pending.includes(it)) continue;   // claimed as a Wildcard meanwhile, or progress was merged from another phone
     if (it.rc && !v.ai) return;   // an unchecked answer is settled only by the AI judge, never by the offline guess
-    const t = Math.min(4, Math.max(1, Math.round(+v.tier || 3)));
-    const wild = !v.valid && !!v.wildcard;
-    (S.judged[p.id] || (S.judged[p.id] = {}))[norm(it.raw)] = {valid:v.valid, wild, tier:t, canonical:String(v.canonical || it.raw).slice(0, 40), reason:String(v.reason || '').slice(0, 140), fact:String(v.fact || '').slice(0, 180), ai:!!v.ai};
+    const h = judgedHit(p, it.raw, keepVerdict(p, it.raw, v)), t = hitTier(p, h), wild = t === 5;
     S.pending = S.pending.filter(x => x !== it);
     const run = S.runs[it.dk], arr = run ? (it.mode === 'bonus' ? (run.bonus && run.bonus.ans) : it.mode === 'run' ? run.ans : null) : null, ans = arr && arr[it.i];
     const road = it.mode === 'road' && cur && cur.mode === 'road' && cur.ans[it.i] && cur.ans[it.i].pid === it.pid && cur.ans[it.i].raw === it.raw ? cur.ans[it.i] : null;
-    if (v.valid || wild) {
-      const t2 = wild ? 5 : t; let pts = TIERS[t2].pts; if (it.rc && it.boss) pts *= 3; if (it.mode === 'bonus') pts = Math.ceil(pts / 2);
+    const dup = t > 0 && it.mode !== 'road' && arr && sameKey(arr, h, ans) >= 0;
+    if (t > 0 && !dup) {
+      const t2 = t; let pts = TIERS[t2].pts; if (it.rc && it.boss) pts *= 3; if (it.mode === 'bonus') pts = Math.ceil(pts / 2);
       addXp(it.mode === 'road' ? pts / 2 : pts);
-      if (ans) { ans.tier = t2; ans.pts = pts; ans.pending = false; ans.u = false; ans.label = String(v.canonical || it.raw).slice(0, 40); if (it.mode === 'bonus') run.bonus.score += pts; else run.score += pts; }
-      if (it.mode === 'road') { const ak = ansKey(p, norm(v.canonical || it.raw)), rk = S.rk || (S.rk = {}); if (!rk[ak]) { rk[ak] = 1; S.lb = S.lb || {}; S.lb[it.dk] = (S.lb[it.dk] || 0) + pts / 2; if (road) { cur.lb = (cur.lb || 0) + pts / 2; roadHigh(pts, it.i, it.dk); } } }
-      if (road) { cur.score += pts; Object.assign(road, {tier:t2, pts, u:false, pending:false, label:String(v.canonical || it.raw).slice(0, 40)}); }
+      if (ans) { ans.tier = t2; ans.pts = pts; ans.pending = false; ans.u = false; ans.label = h.label; ans.key = h.key; if (it.mode === 'bonus') run.bonus.score += pts; else run.score += pts; }
+      if (it.mode === 'road') { const ak = ansKey(p, h.key), rk = S.rk || (S.rk = {}); if (!rk[ak]) { rk[ak] = 1; S.lb = S.lb || {}; S.lb[it.dk] = (S.lb[it.dk] || 0) + pts / 2; if (road) { cur.lb = (cur.lb || 0) + pts / 2; roadHigh(pts, it.i, it.dk); } } }
+      if (road) { cur.score += pts; Object.assign(road, {tier:t2, pts, u:false, pending:false, label:h.label, key:h.key}); }
       if (run && run.done) S.best = Math.max(S.best, run.score);
-      if (it.rc && t2 <= 4) pushPick(p.id, norm(v.canonical || it.raw));
-      if (t2 >= 3) S.tapes.push({pid:p.id, w:String(v.canonical || it.raw).slice(0, 40), tier:t2, d:TODAY});
-      toast((it.rc ? 'Checked · ' : 'Scored later · ') + (v.canonical || it.raw) + ' · +' + pts);
+      if (it.rc && t2 <= 4) pushPick(p.id, h.key);
+      if (t2 >= 3) S.tapes.push({pid:p.id, w:h.label, tier:t2, d:TODAY});
+      toast((it.rc ? 'Checked · ' : 'Scored later · ') + h.label + ' · +' + pts);
     } else {
       [ans, road].forEach(x => { if (x) { x.tier = 0; x.pts = 0; x.pending = false; x.u = false; } });
-      toast((it.rc ? 'Checked · ' : 'Scored later · ') + it.raw + ' · no dice');
+      toast((it.rc ? 'Checked · ' : 'Scored later · ') + it.raw + (dup ? ' · same as ' + h.label + ', already used' : ' · no dice'));
     }
     save(); renderTitle(); lbSoon(true);
     if (cur && $('play').classList.contains('on')) $('pScore').textContent = pad(cur.score);
     const la = ans || road;   // still looking at this answer: show its real result in place
-    if (la && lastRev && lastRev.a === la && $('reveal').classList.contains('on')) { la.key = norm(la.label); lastRev.hit = {tier:la.tier, key:la.key, label:la.label, fact:v.fact, reason:v.reason, judged:true, wild, ai:!!v.ai}; if (la.tier >= 1 && la.tier <= 4) { la.b = bandOf(la, TYPICAL[la.tier]).id; la.ck = norm(la.key); } showReveal(p, la, lastRev.hit, null, 1, !!it.boss, false); }
+    if (la && lastRev && lastRev.a === la && $('reveal').classList.contains('on')) { if (la.tier) la.key = h.key; lastRev.hit = la.tier ? h : {tier:0, key:la.key, label:la.label, reason:dup ? 'Counts as ' + h.label + ' · already used' : v.reason, judged:true, ai:!!v.ai}; if (la.tier >= 1 && la.tier <= 4) { la.b = bandOf(la, TYPICAL[la.tier]).id; la.ck = norm(la.key); } showReveal(p, la, lastRev.hit, null, 1, !!it.boss, false); }
     else if ($('tally').classList.contains('on') && it.dk === DK && it.mode !== 'road') showTally();
   }
 }
@@ -1696,7 +1717,7 @@ function showReveal(p, a, hit, src, prevCombo, boss, newTape){
   if (band && !a.pending && !a.timeout) stamp.innerHTML = esc(band.n) + '<span class="pips" aria-label="' + (chipIx(band) + 1) + ' of 4">' + '<i></i>'.repeat(chipIx(band) + 1) + '</span>';
   stamp.style.transform = a.tier <= 1 ? 'rotate(3deg)' : 'rotate(-5deg)';
   $('rWord').textContent = a.label;
-  const parts = [];
+  const parts = hit.as ? ['“' + hit.as + '” counts as ' + a.label] : [];
   if (a.tier === 5) parts.push('+12 witty answer' + (boss ? ' × 3 boss' : '') + (cur.mode === 'bonus' ? ' ÷ 2 bonus' : '') + ' · combo kept · ' + (WILD_MAX - (cur.wild || 0)) + ' Wildcard' + (WILD_MAX - (cur.wild || 0) === 1 ? '' : 's') + ' left');
   if (a.tier >= 2 && a.tier < 5) parts.push('+' + (a.ghost ? GHOST_PTS + ' ghost bonus' : TIERS[a.tier].pts) + (prevCombo > 1 ? ' × ' + prevCombo + ' combo' : '') + (boss ? ' × 3 boss' : '') + (cur.mode === 'bonus' ? ' ÷ 2 bonus' : ''));
   if (a.tier === 1) parts.push(hit.unchecked ? 'Not on our list · asking the judge again · combo kept' : 'Popular pick · combo reset');
@@ -2015,7 +2036,7 @@ function jamGo(){
 }
 function jamChip(it){
   const li = document.createElement('li'); li.className = 'jc t' + (it.pending ? 'p' : it.tier);
-  li.textContent = it.label + (it.pending ? ' · judging…' : it.off ? ' · not checked' : it.tier === 0 ? ' · no' : ' +' + it.pts); return li;
+  li.textContent = it.label + (it.pending ? ' · judging…' : it.off ? ' · not checked' : it.dup ? ' · already got it' : it.tier === 0 ? ' · no' : ' +' + it.pts); return li;
 }
 function jamAdd(raw){
   if (!JM || JM.over) return;
@@ -2027,12 +2048,12 @@ function jamAdd(raw){
   JM.ans.push(it); buzz(10);
   if (hit) { const t = rarity(p, hit.key, hit.tier).tier; it.tier = t; it.pts = TIERS[t].pts; JM.score += it.pts; (SFX[t] || SFX[1])(); if (t >= 3) $('jKit').src = kurl(stageOf(), 'wow', ['phones']); }
   else {
-    const J = (S.judged[p.id] || {})[n];
-    if (J) { const t = J.valid ? J.tier : J.wild ? 5 : 0; it.tier = t; it.pts = TIERS[t].pts; if (J.canonical) it.label = J.canonical; JM.score += it.pts; }
+    const J = savedVerdict(p, raw), score = J => {   // two names for the same thing score once
+      const h = judgedHit(p, raw, J), dup = h.tier > 0 && sameKey(JM.ans, h, it) >= 0; it.tier = dup ? 0 : hitTier(p, h); it.pts = TIERS[it.tier].pts; it.label = h.label; it.dup = dup; if (!dup) it.key = h.key; JM.score += it.pts;
+    };
+    if (J) score(J);
     else { it.pending = true; JM.pend++; (SUPA ? askJudge(p, raw).then(v => v || askJudge(p, raw)).then(v => { if (!v) throw new Error('no judge'); return v; }) : judge(p, raw)).then(v => {
-        const t = v && v.valid ? Math.max(1, Math.min(4, Math.round(+v.tier || 1))) : v && v.wildcard ? 5 : 0;
-        (S.judged[p.id] || (S.judged[p.id] = {}))[n] = {valid:!!(v && v.valid), wild:!!(v && !v.valid && v.wildcard), tier:t, canonical:String((v && v.canonical) || raw).slice(0, 40), reason:String((v && v.reason) || '').slice(0, 140), fact:'', ai:!!(v && v.ai)};
-        it.tier = t; it.pts = TIERS[t].pts; it.label = String((v && v.canonical) || raw).slice(0, 40); it.pending = false; JM.score += it.pts; if (t === 5) SFX[5]();
+        it.pending = false; score(keepVerdict(p, raw, v)); if (it.tier === 5) SFX[5]();
       }).catch(() => { it.pending = false; it.tier = 0; it.pts = 0; it.off = true; }).finally(() => { JM.pend--; jamPaint(); if (JM.over && !JM.pend) jamFinish(); });
     }
   }
