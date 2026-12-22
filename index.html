@@ -376,6 +376,8 @@ body:has(#splash) #fT .bub{opacity:0}#fT .bub{transition:opacity .3s}
 #title.two .wknd{margin-top:8px;padding:8px 12px}#title.two .lbStrip{margin-top:10px;min-height:52px;padding:6px 14px}#title.two #tLogo{font-size:clamp(60px,min(26vw,13vh),120px)}#title.two .wkT{margin-top:2px}#title.two .bc{display:none}#title.two>div:last-child{padding-top:8px!important}
 .bTabs{display:grid;grid-template-columns:1fr 1fr;margin-top:16px;border:1.5px solid var(--ink);border-radius:12px;overflow:hidden}
 .bTabs button{min-height:44px;font:600 15px var(--T)}.bTabs button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.bPer{display:flex;gap:18px;margin-top:6px}.bPer button{min-height:44px;opacity:.75}.bPer button[aria-pressed=true]{opacity:1;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.hs{margin-top:6px}.hs+.hs{margin-top:20px}.hs h2{font-size:22px;font-weight:400;margin:0}.hs .row{align-items:baseline}.hs0{padding:14px 4px;border-bottom:1.5px solid var(--ink)}.hs .lnk{min-height:44px}.lbr.hi{padding:4px 8px}
 .lbl{list-style:none;padding:0;margin-top:6px}
 .lbr{display:grid;grid-template-columns:34px 46px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px;border-bottom:1.5px solid var(--ink)}
 .lbp{font-size:22px;text-align:center}.lbs{font-size:26px}
@@ -491,11 +493,13 @@ body:has(#splash) #fT .bub{opacity:0}#fT .bub{transition:opacity .3s}
 <section class="scr" id="board">
  <div class="row lab"><button id="bBack" class="lab">◀ Back</button><span id="bCount"></span></div>
  <p class="disp" style="font-size:clamp(46px,14.5vw,62px);margin-top:18px">LEADER<br><span class="hl" style="background:var(--mus)">BOARD</span></p>
- <div class="bTabs"><button id="bWeek" aria-pressed="true">This week</button><button id="bAll" aria-pressed="false">All time</button></div>
+ <div class="bTabs" id="bView" hidden><button id="bHi" aria-pressed="true">High scores</button><button id="bTot" aria-pressed="false">Total points</button></div>
+ <div class="bPer"><button class="lab" id="bWeek" aria-pressed="true">This week</button><button class="lab" id="bAll" aria-pressed="false">All time</button></div>
+ <div id="bHigh" hidden></div>
  <ol class="lbl" id="bList"></ol>
  <div class="deep" style="margin-top:16px"><p class="disp" id="bGapT" style="font-size:24px;line-height:1.05"></p><p id="bGapS" style="font:500 15px/1.4 var(--T);margin:8px 0 14px"></p><button class="btn sm" id="bGo">▶︎ Start run</button></div>
  <button class="btn sm alt" id="bInv" style="margin-top:12px">↗ Invite a friend</button>
- <p style="font:500 13px/1.45 var(--T);margin-top:14px">Your daily run counts in full, plus the bonus round and Weekend Jam. Open road counts half, and each answer counts once, so repeats don’t score. The week restarts on Monday.</p>
+ <p id="bHow" style="font:500 13px/1.45 var(--T);margin-top:14px"></p>
  <p class="lab" id="bUpd" style="margin-top:auto;padding-top:12px;text-align:center"></p>
 </section>
 
@@ -789,7 +793,7 @@ function tvGlitch(now){ clearTimeout(tvT); const el = document.querySelector('#p
   const go = () => { if (!$('play').classList.contains('on')) return; el.classList.remove('glitch'); void el.offsetWidth; el.classList.add('glitch'); setTimeout(() => el.classList.remove('glitch'), 650); tvT = setTimeout(go, 5000 + Math.random() * 6000); };
   tvT = setTimeout(go, now ? 260 : 5000 + Math.random() * 6000); }
 /* ---------- state ---------- */
-const fresh = () => ({v:1, t:0, xp:0, best:0, streak:0, lastDay:null, runs:{}, tapes:[], judged:{}, pending:[], quests:{}, weekly:{}, picks:{}, sound:true, music:true, relaxed:false, chat:true, haptic:true, road:{best:0}, ward:{own:[], wear:[], fresh:[]}, recapW:-1, jam:{}, lb:{}, rk:{}, me:null});
+const fresh = () => ({v:1, t:0, xp:0, best:0, streak:0, lastDay:null, runs:{}, tapes:[], judged:{}, pending:[], quests:{}, weekly:{}, picks:{}, sound:true, music:true, relaxed:false, chat:true, haptic:true, road:{best:0}, ward:{own:[], wear:[], fresh:[]}, recapW:-1, jam:{}, lb:{}, rk:{}, hr:{}, me:null});
 let S = fresh();
 try { const l = JSON.parse(localStorage.getItem('rewire.v18') || 'null'); if (l && l.v === 1) S = Object.assign(fresh(), l); } catch (e) {}
 let DB = null, UID = null, saveT = null, synced = false, players = 1;
@@ -921,15 +925,17 @@ async function wikiLink(p, raw){
 
 /* ---------- names, leaderboard and cloud progress (web app, free Supabase) ----------
    A player who picks a name gets a place on the board, a private cloud copy of their progress, and a Kitsu code to restore it. */
-const LB = {on:false, week:null, all:null, t:0, tab:'week', busy:false, back:'title', note:''};
+const LB = {on:false, week:null, all:null, high:{}, view:'high', open:{}, t:0, tab:'week', busy:false, back:'title', note:''};
 const wkFrom = () => monOf(TODAY);
 const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 const ansKey = (p, key) => p.id + ':' + stem(key);
 /* Open road and the Jam feed the same board: half points for the road, and each answer counts once ever */
-function roadPts(n){ if (!n) return; S.lb = S.lb || {}; S.lb[DK] = (S.lb[DK] || 0) + n; if (cur && cur.mode === 'road') cur.lb = (cur.lb || 0) + n; }
+const ROAD_N = 10;   // the Open road never ends for a strong player, so its high score counts only the first 10 prompts of a run
+function roadHigh(n, i, dk = DK){ if (i >= ROAD_N) return; cur.hi = (cur.hi || 0) + n; S.hr = S.hr || {}; S.hr[dk] = Math.max(S.hr[dk] || 0, cur.hi); }
+function roadPts(n){ if (!n) return; if (cur && cur.mode === 'road') roadHigh(n * 2, cur.ans.length - 1); S.lb = S.lb || {}; S.lb[DK] = (S.lb[DK] || 0) + n; if (cur && cur.mode === 'road') cur.lb = (cur.lb || 0) + n; }
 function dayRow(d){
   const r = S.runs['d' + d], j = S.jam && S.jam[d];
-  return {d, run:r ? Math.max(0, Math.round((r.score || 0) + (r.bonus ? r.bonus.score || 0 : 0) - [...(r.ans || []), ...((r.bonus || {}).ans || [])].reduce((s, a) => s + (a.self ? a.pts : 0) + (a.cb || 0), 0))) : 0, extra:Math.round(((S.lb || {})['d' + d] || 0) + (j && j.done ? j.score : 0)), n:r ? Math.min(7, (r.ans || []).length) : 0};
+  return {d, run:r ? Math.max(0, Math.round((r.score || 0) + (r.bonus ? r.bonus.score || 0 : 0) - [...(r.ans || []), ...((r.bonus || {}).ans || [])].reduce((s, a) => s + (a.self ? a.pts : 0) + (a.cb || 0), 0))) : 0, extra:Math.round(((S.lb || {})['d' + d] || 0) + (j && j.done ? j.score : 0)), n:r ? Math.min(7, (r.ans || []).length) : 0, road:Math.round((S.hr || {})['d' + d] || 0), jam:j && j.done ? j.score : 0};
 }
 let lbT = null, lbRun = false, lbAgain = 0;
 function lbSoon(full, ms = 2500){ if (!SUPA || !S.me) return; lbAgain = Math.max(lbAgain, full ? 2 : 1); clearTimeout(lbT); lbT = setTimeout(lbSync, ms); }
@@ -939,7 +945,7 @@ async function lbSync(){
   lbRun = true; const full = lbAgain === 2; lbAgain = 0;
   try {
     const sent = S.lbs || (S.lbs = {}), days = [];
-    for (let d = TODAY - 40; d <= TODAY; d++) { const w = dayRow(d), sig = w.run + '.' + w.extra + '.' + w.n; if ((w.run || w.extra || w.n) && sent[d] !== sig) days.push([w, sig]); }
+    for (let d = TODAY - 40; d <= TODAY; d++) { const w = dayRow(d), sig = w.run + '.' + w.extra + '.' + w.n + (LB.high.week ? '.' + w.road + '.' + w.jam : ''); if ((w.run || w.extra || w.n) && sent[d] !== sig) days.push([w, sig]); }
     const send = () => rpc('rw_sync', {p_dev:devId(), p_days:days.map(x => x[0]), p_stage:stageOf(), p_look:wearing().join('+'), ...(full ? {p_save:cloudCopy(), p_t:S.t, p_base:S.syncT ?? null} : {})});
     let t = S.t, res = await send();
     if (res === 'old') { await cloudPull(); t = S.t; res = await send(); }   // another phone saved since: merge, then save
@@ -960,6 +966,7 @@ function mergeSave(a, b){
   ['picks', 'judged', 'jam', 'weekly', 'rk', 'vd'].forEach(k => m[k] = Object.assign({}, older[k], newer[k]));
   m.quests = Object.assign({}, older.quests); for (const k in newer.quests || {}) m.quests[k] = Object.assign({}, m.quests[k], newer.quests[k]);
   m.lb = Object.assign({}, older.lb); for (const k in newer.lb || {}) m.lb[k] = Math.max(m.lb[k] || 0, newer.lb[k]);
+  m.hr = Object.assign({}, older.hr); for (const k in newer.hr || {}) m.hr[k] = Math.max(m.hr[k] || 0, newer.hr[k]);
   if ((older.lastDay ?? -1) > (newer.lastDay ?? -1)) { m.lastDay = older.lastDay; m.streak = older.streak; } else if (older.lastDay === newer.lastDay) m.streak = Math.max(older.streak || 0, newer.streak || 0);
   m.ward = {own:[...new Set([...((older.ward || {}).own || []), ...((newer.ward || {}).own || [])])], wear:(newer.ward || {}).wear || [], fresh:(newer.ward || {}).fresh || []};
   return m;
@@ -974,9 +981,12 @@ async function cloudPull(){
 async function lbPull(which = 'week', force){
   if (!SUPA) return null;
   if (!force && LB[which] && Date.now() - LB.t < 45000) return LB[which];
-  const rows = await rpc('rw_board', {p_dev:devId(), p_from:which === 'week' ? wkFrom() : 0, p_today:TODAY});
+  const from = which === 'week' ? wkFrom() : 0;
+  const [rows, tops] = await Promise.all([rpc('rw_board', {p_dev:devId(), p_from:from, p_today:TODAY}), rpc('rw_tops', {p_dev:devId(), p_from:from, p_jam:JAM_ID}).catch(e => { if (e.status >= 400 && e.status < 500) return null; throw e; })]);
+  LB.high[which] = tops && {run:tops.filter(r => r.kind === 'run'), road:tops.filter(r => r.kind === 'road'), jam:tops.filter(r => r.kind === 'jam')};
   LB[which] = rows || []; const own = LB[which].find(r => r.me); if (own && S.me && !!S.me.c !== (own.badge === 'creator')) { S.me.c = own.badge === 'creator'; keepLocal(); } LB.on = true; LB.t = Date.now(); return LB[which];
 }
+const topRows = () => LB.high.week ? LB.high.week.run : LB.week;   // home and tally show the best daily run
 const place = rows => { const i = (rows || []).findIndex(r => r.me); return i < 0 ? null : {i, r:rows[i], up:rows.slice(0, i).reverse().find(x => x.pts > rows[i].pts) || null, dn:rows[i + 1] || null}; };
 function gapLine(pl){
   if (!pl) return '';
@@ -988,12 +998,12 @@ function gapLine(pl){
 async function lbBoot(){
   if (!SUPA) return;
   try {
-    const rows = await lbPull('week', true), pl = place(rows);
+    await lbPull('week', true); const rows = topRows(), pl = place(rows), wk = wkFrom() + (LB.high.week ? 'h' : '');
     if (pl) {   // who went past you since last time
-      const ahead = rows.filter(r => r.pts > pl.r.pts).map(r => r.id), was = S.ahead && S.ahead.w === wkFrom() ? S.ahead : null;
+      const ahead = rows.filter(r => r.pts > pl.r.pts).map(r => r.id), was = S.ahead && S.ahead.w === wk ? S.ahead : null;
       const nw = was && was.p > 0 ? rows.filter(r => r.pts > pl.r.pts && !was.ids.includes(r.id)) : [];
       if (nw.length) LB.note = nw[nw.length - 1].name + (nw.length > 1 ? ' and ' + (nw.length - 1) + ' more' : '') + ' passed you · ' + (nw[nw.length - 1].pts - pl.r.pts + 1) + ' to get it back';
-      S.ahead = {w:wkFrom(), ids:ahead, p:pl.r.pts}; keepLocal();
+      S.ahead = {w:wk, ids:ahead, p:pl.r.pts}; keepLocal();
     }
   } catch (e) { LB.on = false; console.warn('leaderboard', e); }
   renderTitle();
@@ -1004,14 +1014,26 @@ function renderStrip(){
   el.hidden = !(SUPA && LB.on); const wk = $('tWknd'); if (wk) wk.hidden = !el.hidden && JAM_ID == null;   // on weekdays the board takes the Jam's slot
   $('title').classList.toggle('two', !el.hidden && !wk.hidden);
   if (el.hidden) return;
-  const pl = S.me && place(LB.week);
+  const top = topRows(), hi = !!LB.high.week, pl = S.me && place(top);
   $('lsN').textContent = pl ? ord(pl.r.pos) : '★';
-  $('lsT').textContent = pl ? 'of ' + pl.r.total + ' this week' : 'Leaderboard';
-  $('lsS').textContent = pl ? LB.note || gapLine(pl) : S.me ? 'See this week’s table' : LB.week && LB.week.length ? LB.week[0].name + ' leads · add your name' : 'Add your name and be the first';
+  $('lsT').textContent = pl ? 'of ' + pl.r.total + (hi ? ' · best run ' + pl.r.pts : ' this week') : 'Leaderboard';
+  $('lsS').textContent = pl ? LB.note || gapLine(pl) : S.me ? (hi ? 'Finish a run to set your high score' : 'See this week’s table') : top && top.length ? top[0].name + ' leads · add your name' : 'Add your name and be the first';
 }
 function face(r, px){ const ids = String(r.look || '').split('+').filter(id => WARD.some(w => w.id === id)); let u = ''; try { u = kurl(Math.min(4, r.stage || 0), 'idle', ids.length ? ids : []); } catch (e) {} return `<span class="lbk"><img alt="" src="${u}"></span>`; }
+const HSEC = [['jam', 'Weekend Jam', 'This weekend only'], ['run', 'Daily run', 'Best day, bonus included'], ['road', 'Open road', 'First ' + ROAD_N + ' prompts']];
+function hiRow(r){ return `<li class="lbr hi${r.me ? ' me' : ''}${r.pos === 1 ? ' top' : ''}"><span class="disp lbp">${r.pos}</span>${face(r)}<span class="lbn"><b>${esc(r.name)}${r.badge === 'creator' ? MARK : ''}${r.me ? ' <em>you</em>' : ''}</b></span><span class="disp lbs">${r.pts}</span></li>`; }
+function renderHigh(H){
+  $('bHigh').innerHTML = HSEC.filter(([k]) => k !== 'jam' || JAM_ID != null).map(([k, t, s]) => {
+    const rows = H[k], all = LB.open[k], top = all ? rows : rows.slice(0, 3), me = rows.findIndex(r => r.me);
+    const own = !all && me >= 3 ? '<li class="lbgap" aria-hidden="true">···</li>' + hiRow(rows[me]) : '';
+    return `<section class="hs"><div class="row"><h2 class="disp">${t}</h2><span class="lab">${s}</span></div><ol class="lbl">${top.map(hiRow).join('') + own || '<li class="lab hs0">No score yet. Set the first one.</li>'}</ol>${!all && rows.length > 3 ? `<button class="lab lnk" data-hs="${k}">See all ${rows[0].total}</button>` : ''}</section>`; }).join('');
+  $('bHigh').querySelectorAll('[data-hs]').forEach(b => b.onclick = () => { LB.open[b.dataset.hs] = true; renderBoard(); });
+}
 function renderBoard(){
-  const rows = LB[LB.tab], pl = place(rows), wk = LB.tab === 'week';
+  const H = LB.high[LB.tab], hi = !!H && LB.view === 'high', rows = LB[LB.tab], ran = !!(runToday() || {}).done, pl = place(hi ? (ran ? H.road : H.run) : rows), wk = LB.tab === 'week';
+  $('bView').hidden = !(LB.high.week || LB.high.all); $('bHi').setAttribute('aria-pressed', LB.view === 'high'); $('bTot').setAttribute('aria-pressed', LB.view !== 'high');
+  $('bHigh').hidden = !hi; $('bList').hidden = hi; if (hi) renderHigh(H);
+  $('bHow').textContent = hi ? 'Your best score counts, not how much you play. Open road scores the first ' + ROAD_N + ' prompts of a run, and only answers you haven’t used before.' : 'Every point adds up: daily run, bonus round and Weekend Jam in full, new Open road answers at half.';
   $('bWeek').setAttribute('aria-pressed', wk); $('bAll').setAttribute('aria-pressed', !wk);
   $('bCount').textContent = rows && rows.length ? rows[0].total + (rows[0].total === 1 ? ' player' : ' players') : '';
   if (rows) $('bList').innerHTML = rows.map((r, i) => {
@@ -1019,8 +1041,8 @@ function renderBoard(){
     const sub = r.fresh && !r.pts ? 'Just joined' : r.n >= 7 ? '✓ Done today' : r.n > 0 ? 'Playing · ' + r.n + '/7' : 'Not played today';
     return gap + `<li class="lbr${r.me ? ' me' : ''}${r.pos === 1 && r.pts ? ' top' : ''}"><span class="disp lbp">${r.pos}</span>${face(r)}<span class="lbn"><b>${esc(r.name)}${r.badge === 'creator' ? MARK : ''}${r.me ? ' <em>you</em>' : ''}</b><span class="lab">${r.badge === 'creator' ? 'No.0 · ' : ''}${sub}</span></span><span class="disp lbs">${r.pts}</span></li>`; }).join('') || '<li class="lab" style="padding:18px 4px">Nobody on the board yet. Be the first.</li>';
   const r = runToday(), done = r && r.done, b = $('bGo');
-  $('bGapT').textContent = !S.me ? 'Put your name up' : pl ? gapLine(pl) : '';
-  $('bGapS').textContent = !S.me ? 'Your points so far come with you.' : done ? 'Today’s seven are done. New answers on the Open road still score.' : 'Today’s seven are waiting.';
+  $('bGapT').textContent = !S.me ? 'Put your name up' : pl ? gapLine(pl) : hi ? (ran ? 'Set your Open road high score' : 'Set your first high score') : '';
+  $('bGapS').textContent = !S.me ? 'Your points so far come with you.' : done ? (hi ? 'On the Open road. Today’s run is done, so this is the one to climb.' : 'Today’s seven are done. New answers on the Open road still score.') : 'Today’s seven are waiting.';
   b.textContent = !S.me ? 'Add my name' : done ? '▶︎ Open road' : r && r.ans.length ? '▶︎ Continue run' : '▶︎ Start run';
   b.onclick = () => !S.me ? nameSheet() : done ? startRoad() : startRun();
 }
@@ -1090,8 +1112,8 @@ function codeSheet(){
 /* the leaderboard card on the tally */
 function renderPlace(){
   const el = $('yPlace'); if (!el) return; el.hidden = !(SUPA && LB.on); if (el.hidden) return;
-  const pl = S.me && place(LB.week);
-  el.innerHTML = S.me ? `<div class="row"><p class="lab" style="color:var(--mus)">Leaderboard · this week</p><button class="lab lnk" id="yBoard">See all</button></div><div class="ypl"><span class="disp">${pl ? ord(pl.r.pos) : '–'}</span><p>${pl ? 'of ' + pl.r.total + ' · ' + pl.r.pts + ' pts<br>' + esc(gapLine(pl)) : 'Updating…'}</p></div><button class="btn sm" id="yRoad">▶︎ Keep climbing · Open road</button>`
+  const hi = !!LB.high.week, pl = S.me && place(topRows());
+  el.innerHTML = S.me ? `<div class="row"><p class="lab" style="color:var(--mus)">${hi ? 'Best daily run' : 'Leaderboard'} · this week</p><button class="lab lnk" id="yBoard">See all</button></div><div class="ypl"><span class="disp">${pl ? ord(pl.r.pos) : '–'}</span><p>${pl ? 'of ' + pl.r.total + ' · ' + pl.r.pts + ' pts<br>' + esc(gapLine(pl)) : 'Updating…'}</p></div><button class="btn sm" id="yRoad">▶︎ Keep climbing · Open road</button>`
     : `<p class="lab" style="color:var(--mus)">Leaderboard</p><p class="disp" style="font-size:24px;margin:8px 0 12px">Put this score on the board</p><button class="btn sm" id="yName">Add my name</button>`;
   if ($('yBoard')) { $('yBoard').onclick = () => openBoard('tally'); $('yRoad').onclick = startRoad; } else $('yName').onclick = () => nameSheet();
 }
@@ -1395,7 +1417,7 @@ function openPrompt(withStage){
   const i = cur.ans.length, p = B[cur.pids[i % cur.pids.length]], boss = cur.mode === 'run' && i === 5;
   show('play');
   $('pModeL').textContent = cur.mode === 'road' ? 'Open road' : cur.mode === 'bonus' ? 'Bonus' : 'Prompt';
-  $('pNum').textContent = cur.mode === 'road' ? pad(i + 1, 2) : pad(i + 1, 2) + '/' + pad(total(), 2);
+  $('pNum').textContent = cur.mode === 'road' ? pad(i + 1, 2) + (LB.high.week && i < ROAD_N ? '/' + ROAD_N : '') : pad(i + 1, 2) + '/' + pad(total(), 2);
   $('pScore').textContent = pad(cur.score); $('pCombo').textContent = 'X' + cur.combo;
   $('pProg').innerHTML = cur.mode === 'road' ? '' : cur.pids.map((_, j) => `<i style="background:${j < i ? TIERS[cur.ans[j].tier].c : j === i ? 'var(--terra)' : 'transparent'}"></i>`).join('');
   $('pCat').textContent = '— ' + p.c + ' · Lv ' + p.l; $('pTag').textContent = boss ? 'Boss prompt' : '';
@@ -1549,7 +1571,7 @@ async function pendingPass(){
       const t2 = wild ? 5 : t; let pts = TIERS[t2].pts; if (it.rc && it.boss) pts *= 3; if (it.mode === 'bonus') pts = Math.ceil(pts / 2);
       addXp(it.mode === 'road' ? pts / 2 : pts);
       if (ans) { ans.tier = t2; ans.pts = pts; ans.pending = false; ans.u = false; ans.label = String(v.canonical || it.raw).slice(0, 40); if (it.mode === 'bonus') run.bonus.score += pts; else run.score += pts; }
-      if (it.mode === 'road') { const ak = ansKey(p, norm(v.canonical || it.raw)), rk = S.rk || (S.rk = {}); if (!rk[ak]) { rk[ak] = 1; S.lb = S.lb || {}; S.lb[it.dk] = (S.lb[it.dk] || 0) + pts / 2; if (road) cur.lb = (cur.lb || 0) + pts / 2; } }
+      if (it.mode === 'road') { const ak = ansKey(p, norm(v.canonical || it.raw)), rk = S.rk || (S.rk = {}); if (!rk[ak]) { rk[ak] = 1; S.lb = S.lb || {}; S.lb[it.dk] = (S.lb[it.dk] || 0) + pts / 2; if (road) { cur.lb = (cur.lb || 0) + pts / 2; roadHigh(pts, it.i, it.dk); } } }
       if (road) { cur.score += pts; Object.assign(road, {tier:t2, pts, u:false, pending:false, label:String(v.canonical || it.raw).slice(0, 40)}); }
       if (run && run.done) S.best = Math.max(S.best, run.score);
       if (it.rc && t2 <= 4) pushPick(p.id, norm(v.canonical || it.raw));
@@ -1786,7 +1808,7 @@ function endRun(){
 }
 function endRoad(){
   const best = S.road.best; S.road.best = Math.max(best, cur.score); save(); lbSoon(true, 200); const lbp = Math.round(cur.lb || 0);
-  sheet(`<p class="lab">— Open road over</p><p class="disp" style="font-size:54px;margin-top:6px">${pad(cur.score)}</p><p class="lab" style="margin-top:6px">${cur.ans.length} prompts · best ${pad(S.road.best)}${cur.score > best ? ' · new best!' : ''}</p>${SUPA && LB.on ? `<div class="card" style="margin-top:12px"><p style="font:600 15px/1.4 var(--T)">${S.me ? '+' + lbp + ' leaderboard point' + (lbp === 1 ? '' : 's') + ' this week' : lbp + ' points for the leaderboard'}</p><button class="lab lnk" id="shBoard" style="margin-top:6px">${S.me ? 'See the leaderboard' : 'Add your name to bank them'}</button></div>` : ''}<div class="strip" style="margin-top:12px">${cur.ans.map(a => `<i style="background:${TIERS[a.tier].c}"></i>`).join('')}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px"><button class="btn sm" id="shAgain">▶︎ Again</button><button class="btn sm alt" id="shHome">Title</button></div>`);
+  sheet(`<p class="lab">— Open road over</p><p class="disp" style="font-size:54px;margin-top:6px">${pad(cur.score)}</p><p class="lab" style="margin-top:6px">${cur.ans.length} prompts · best ${pad(S.road.best)}${cur.score > best ? ' · new best!' : ''}</p>${SUPA && LB.on && LB.high.week ? `<div class="card" style="margin-top:12px"><div class="row"><p class="lab">High score · first ${ROAD_N} prompts</p><p class="disp" style="font-size:28px">${Math.round(cur.hi || 0)}</p></div><p style="font:500 14px/1.4 var(--T);margin-top:4px">${(cur.hi || 0) >= Math.max(...Object.keys(S.hr || {}).filter(k => +k.slice(1) >= wkFrom()).map(k => S.hr[k]), 1) ? 'Your best this week.' : 'Your best this week is ' + Math.max(...Object.keys(S.hr || {}).filter(k => +k.slice(1) >= wkFrom()).map(k => S.hr[k]), 0) + '.'} Answers you’ve used before don’t count.</p><button class="lab lnk" id="shBoard" style="margin-top:6px">${S.me ? 'See the leaderboard' : 'Add your name to post it'}</button></div>` : SUPA && LB.on ? `<div class="card" style="margin-top:12px"><p style="font:600 15px/1.4 var(--T)">${S.me ? '+' + lbp + ' leaderboard point' + (lbp === 1 ? '' : 's') + ' this week' : lbp + ' points for the leaderboard'}</p><button class="lab lnk" id="shBoard" style="margin-top:6px">${S.me ? 'See the leaderboard' : 'Add your name to bank them'}</button></div>` : ''}<div class="strip" style="margin-top:12px">${cur.ans.map(a => `<i style="background:${TIERS[a.tier].c}"></i>`).join('')}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px"><button class="btn sm" id="shAgain">▶︎ Again</button><button class="btn sm alt" id="shHome">Title</button></div>`);
   $('shAgain').onclick = () => { closeSheet(); startRoad(); };
   $('shHome').onclick = () => { closeSheet(); renderTitle(); show('title'); flushRank(); };
   if ($('shBoard')) $('shBoard').onclick = () => { closeSheet(); if (S.me) openBoard('title'); else { renderTitle(); show('title'); nameSheet(); } };
@@ -2124,9 +2146,11 @@ $('jQuit').addEventListener('click', () => { if (JM && JM.end && !JM.over) { jam
 $('tRoad').addEventListener('click', startRoad);
 $('tBoard').addEventListener('click', () => openBoard('title'));
 $('bBack').addEventListener('click', () => { if (LB.back === 'tally') showTally(); else { renderTitle(); show('title'); } });
+$('bHi').addEventListener('click', () => { LB.view = 'high'; renderBoard(); });
+$('bTot').addEventListener('click', () => { LB.view = 'total'; renderBoard(); });
 $('bWeek').addEventListener('click', () => { LB.tab = 'week'; openBoard(LB.back); });
 $('bAll').addEventListener('click', () => { LB.tab = 'all'; openBoard(LB.back); });
-$('bInv').addEventListener('click', async () => { const pl = place(LB.week), txt = `${pl && pl.r.pts ? 'I’m ' + ord(pl.r.pos) + ' on the Rewire board this week with ' + pl.r.pts + ' points. Beat me:' : 'Seven prompts a day. Say what nobody else would. Join the board:'}\n${location.href.split('#')[0].split('?')[0]}`; if (navigator.share) { try { await navigator.share({text:txt}); return; } catch (e) { if (e && e.name === 'AbortError') return; } } try { await navigator.clipboard.writeText(txt); toast('Copied · paste it to a friend'); } catch (e) { toast('Couldn’t copy the link'); } });
+$('bInv').addEventListener('click', async () => { const pl = place(topRows()), txt = `${pl && pl.r.pts ? 'I’m ' + ord(pl.r.pos) + ' on the Rewire board this week with ' + (LB.high.week ? 'a best run of ' + pl.r.pts : pl.r.pts + ' points') + '. Beat me:' : 'Seven prompts a day. Say what nobody else would. Join the board:'}\n${location.href.split('#')[0].split('?')[0]}`; if (navigator.share) { try { await navigator.share({text:txt}); return; } catch (e) { if (e && e.name === 'AbortError') return; } } try { await navigator.clipboard.writeText(txt); toast('Copied · paste it to a friend'); } catch (e) { toast('Couldn’t copy the link'); } });
 $('tSet').addEventListener('click', settings);
 $('pQuit').addEventListener('click', () => { stopTimer(); if (cur && cur.mode === 'road') { endRoad(); return; } renderTitle(); show('title'); });
 
