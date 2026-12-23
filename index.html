@@ -499,7 +499,7 @@ body:has(#splash) #fT .bub{opacity:0}#fT .bub{transition:opacity .3s}
  <p class="disp" id="rWord"></p>
  <div class="row" style="margin-top:10px;align-items:flex-end"><p class="lab" id="rSub"></p><p class="px" id="rPts" style="font-size:26px;white-space:nowrap"></p></div>
  <div class="ladder" id="rLadder" hidden><p id="rOdds"></p><div class="rungs chips" id="rRungs"></div><p class="twist" id="rTwist" hidden></p><p class="could" id="rCould"></p><button type="button" class="lab moreb" id="rMoreB">More: full breakdown ▾</button></div>
- <div class="card unch" id="rUnch" hidden><p class="disp" style="font-size:22px;line-height:1.15">We couldn't check this one yet</p><p style="font:600 15px/1.4 var(--T);margin-top:8px">The AI judge is busy. We’re asking it again while you play. If your answer fits, its points land by themselves.</p><p class="lab" style="margin-top:10px">Wrong answers can't score</p></div>
+ <div class="card unch" id="rUnch" hidden><p class="disp" style="font-size:22px;line-height:1.15">We couldn't check this one yet</p><p id="rUnchT" style="font:600 15px/1.4 var(--T);margin-top:8px">The AI judge is busy. We’re asking it again while you play. If your answer fits, its points land by themselves.</p><p class="lab" style="margin-top:10px">Wrong answers can't score</p></div>
  <div id="rDetW"><div><div class="card" id="rDet" style="margin-top:12px;color:var(--ink);background:var(--paper)">
   <p id="rFact" style="font:600 15px/1.4 var(--T)"></p>
   <p id="rRare" hidden></p>
@@ -1591,7 +1591,7 @@ async function unknown(raw){
   try { v = await judge(p, raw); } catch (e) { v = null; console.warn('judge', e); }
   if (SUPA && v && v.valid && !v.ai) {   // no AI verdict: only an answer the judge already passed for 3+ players counts, the rest wait for the judge
     const ck = crowdKnown(p, raw); busy = false; $('pNote').textContent = '';
-    return finalize(ck ? {tier:2, key:n, label:raw.trim().toLowerCase(), crowd:true, said:ck.n} : {tier:1, key:n, label:raw.trim().toLowerCase(), judged:true, unchecked:true}, raw);
+    return finalize(ck ? {tier:2, key:n, label:raw.trim().toLowerCase(), crowd:true, said:ck.n} : {tier:1, key:n, label:raw.trim().toLowerCase(), judged:true, unchecked:true, full:judgeLimited()}, raw);
   }
   if (APP && v && v.valid && !v.ai) { $('pNote').textContent = 'Not on the known list · checking Wikipedia'; try { v.wiki = await wikiLink(p, raw); } catch (e) { v.wiki = null; } if (!v.wiki) { v.tier = 1; v.unchecked = true; } }
   busy = false;
@@ -1600,10 +1600,13 @@ async function unknown(raw){
   }
   finalize({tier:0, key:n, label:raw, pending:true}, raw);
 }
+let judgeFull = 0;   // when the judge last said its free daily limit is used up
+const judgeLimited = () => Date.now() - judgeFull < 900000;
 async function askJudge(p, raw, second){
   const known = p.a.map((g, i) => TIERS[i + 1].n + ': ' + g.slice(0, 8).map(first).join(', ')).join('\n');
   const r = await withTimeout(fetch(SUPA.url.replace(/\/+$/, '') + '/functions/v1/judge', {method:'POST', headers:{apikey:SUPA.key, 'Content-Type':'application/json'}, body:JSON.stringify({pid:p.id, prompt:p.t, rule:p.h || '', known, answer:raw.slice(0, 40), dev:devId(), ...(second ? {second:true} : {})})}), 13000);
-  if (!r.ok) return null; const v = await r.json(); return v && typeof v.valid === 'boolean' ? Object.assign(v, {ai:true}) : null;
+  if (r.status === 429) judgeFull = Date.now();
+  if (!r.ok) return null; judgeFull = 0; const v = await r.json(); return v && typeof v.valid === 'boolean' ? Object.assign(v, {ai:true}) : null;
 }
 let SAMPLE;
 async function judge(p, raw){
@@ -1628,9 +1631,10 @@ Reply with JSON only: {"valid":true|false,"wildcard":true|false,"canonical":"the
 }
 /* an answer the judge couldn't reach is asked again while the run goes on, so its points land by themselves */
 let rtT = null, rtN = 0;
-function retrySoon(){ rtN = 0; clearTimeout(rtT); const go = () => { rtT = setTimeout(async () => { await processPending(); if (S.pending.length && ++rtN < 5) go(); }, [4000, 9000, 20000, 45000, 90000][rtN]); }; go(); }
+function retrySoon(){ rtN = 0; clearTimeout(rtT); const go = () => { rtT = setTimeout(async () => { await processPending(); if (S.pending.length && !judgeLimited() && ++rtN < 5) go(); }, [4000, 9000, 20000, 45000, 90000][rtN]); }; go(); }
 let ppBusy = false;
-async function processPending(){ if (ppBusy) return; ppBusy = true; try { await pendingPass(); } finally { ppBusy = false; } }
+async function processPending(){ if (ppBusy || judgeLimited()) return;   // at the limit, asking again can't help yet
+  ppBusy = true; try { await pendingPass(); } finally { ppBusy = false; } }
 async function pendingPass(){
   if (!S.pending.length) return;
   const list = S.pending.slice();
@@ -1767,6 +1771,12 @@ function settle(sc, ms){
 
 /* ---------- reveal ---------- */
 const seen = {};
+/* shrink a long word until it fits on one line, so it never splits in the middle */
+function fitWord(el){
+  el.style.fontSize = ''; el.style.overflowWrap = 'normal';
+  let s = parseFloat(getComputedStyle(el).fontSize); while (el.scrollWidth > el.clientWidth && s > 20) el.style.fontSize = (s -= 2) + 'px';
+  el.style.overflowWrap = '';
+}
 function showReveal(p, a, hit, src, prevCombo, boss, newTape){
   const sc = $('reveal'); clearTimeout(setT); show('reveal');
   const yShare = src ? src.share : TYPICAL[Math.max(1, a.tier)];
@@ -1782,11 +1792,11 @@ function showReveal(p, a, hit, src, prevCombo, boss, newTape){
   stamp.textContent = a.pending ? 'Saved' : a.timeout ? '⏱ Time\'s up' : a.tier === 0 ? '✕ No dice ✕' : a.tier === 1 && hit.unchecked ? 'Checking' : band ? (band.id >= 5 ? '★ ' + band.n + ' ★' : band.n) : TIERS[a.tier].n;
   if (band && !a.pending && !a.timeout) stamp.innerHTML = esc(band.n) + '<span class="pips" aria-label="' + (chipIx(band) + 1) + ' of 4">' + '<i></i>'.repeat(chipIx(band) + 1) + '</span>';
   stamp.style.transform = a.tier <= 1 ? 'rotate(3deg)' : 'rotate(-5deg)';
-  $('rWord').textContent = a.label;
+  $('rWord').textContent = a.label; fitWord($('rWord'));
   const parts = hit.as ? ['“' + hit.as + '” counts as ' + a.label] : [];
   if (a.tier === 5) parts.push('+12 witty answer' + (boss ? ' × 3 boss' : '') + (cur.mode === 'bonus' ? ' ÷ 2 bonus' : '') + ' · combo kept · ' + (WILD_MAX - (cur.wild || 0)) + ' Wildcard' + (WILD_MAX - (cur.wild || 0) === 1 ? '' : 's') + ' left');
   if (a.tier >= 2 && a.tier < 5) parts.push('+' + (a.ghost ? GHOST_PTS + ' ghost bonus' : TIERS[a.tier].pts) + (prevCombo > 1 ? ' × ' + prevCombo + ' combo' : '') + (boss ? ' × 3 boss' : '') + (cur.mode === 'bonus' ? ' ÷ 2 bonus' : ''));
-  if (a.tier === 1) parts.push(hit.unchecked ? 'Not on our list · asking the judge again · combo kept' : 'Popular pick · combo reset');
+  if (a.tier === 1) parts.push(hit.unchecked ? 'Not on our list · ' + (hit.full ? 'saved for later' : 'asking the judge again') + ' · combo kept' : 'Popular pick · combo reset');
   if (a.tier === 0 && !a.pending) parts.push(hit.reason || 'That doesn\'t fit this prompt · combo reset');
   if (a.tier === 5 && hit.reason) parts.push(hit.reason);
   if (a.pending) parts.push('Claude couldn\'t be reached · it will be scored next time you play');
@@ -1843,7 +1853,7 @@ function showReveal(p, a, hit, src, prevCombo, boss, newTape){
   }
   const det = $('rDet'), mb = $('rMoreB');
   if (det) { det.hidden = !!hit.unchecked; $('rDetX').hidden = !band; if (mb) mb.hidden = true; $('rRare').innerHTML = rare; $('rRare').hidden = !rare; }
-  const un = $('rUnch'); if (un) un.hidden = !hit.unchecked;
+  const un = $('rUnch'); if (un) { un.hidden = !hit.unchecked; $('rUnchT').textContent = hit.full ? 'The AI judge has hit its free limit for now. Your answer is saved and we’ll check it later. If it fits, its points land by themselves.' : 'The AI judge is busy. We’re asking it again while you play. If your answer fits, its points land by themselves.'; }
   const found = new Set(S.tapes.filter(t => t.pid === p.id).map(t => norm(t.w)));
   const hidden = (p.a[3] || []).filter(x => !found.has(norm(first(x)))).length;
   $('rMore').innerHTML = (a.tier < 4 || a.tier === 5) && hidden ? `<span style="background:var(--foil);padding:2px 8px;border-radius:10px;color:var(--ink)">${hidden} Uncharted answers still hidden here</span>` : '';
