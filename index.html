@@ -1185,6 +1185,7 @@ async function tallyPlace(){
 const LOOK_MAX = 2;   // second looks per run
 function canLook(r){
   if (!SUPA || !r || r.a.tier !== 0 || r.a.timeout || r.a.pending || r.hit.limit || (cur.looks || 0) >= LOOK_MAX) return false;
+  if (letterNo(r.p, r.a.raw)) return false;   // a letter rule has no second opinion
   const J = (S.judged[r.p.id] || {})[norm(r.a.raw)]; return !!(J && J.ai && !J.looked);
 }
 async function secondLook(){
@@ -1561,7 +1562,31 @@ const JV = 6;   // judge rules version; verdicts saved on the phone under older 
 function keepVerdict(p, raw, v){
   return (S.judged[p.id] || (S.judged[p.id] = {}))[norm(raw)] = {valid:!!v.valid, wild:!v.valid && !!v.wildcard, tier:Math.min(4, Math.max(1, Math.round(+v.tier || 3))), canonical:String(v.canonical || raw).slice(0, 40), reason:String(v.reason || '').slice(0, 140), fact:String(v.fact || '').slice(0, 180), wiki:v.wiki || null, unchecked:!!v.unchecked, ai:!!v.ai, base:!!v.base, jv:v.jv || 0};
 }
-function savedVerdict(p, raw){ const J = (S.judged[p.id] || {})[norm(raw)]; return J && (!J.ai || J.jv === JV) ? J : null; }
+/* Letter rules are checked here, not by the AI judge: it once passed "ale" as a palindrome while saying it isn't one.
+   Keyed by question id. Only answers off the question's own list get here. */
+const LETTERS = (() => {
+  const starts = c => [w => w[0] === c, () => 'It doesn\'t start with ' + c.toUpperCase()], has = (t, n) => [w => w.includes(t), () => 'There\'s no double ' + n + ' in it'], rev = w => [...w].reverse().join('');
+  return {
+    2:[w => [...w].some(c => w.split(c).length > 3), () => 'No letter appears three times'],
+    11:[w => w === rev(w), w => 'Backwards it\'s "' + rev(w) + '"'],
+    14:[w => !/[aeiou]/.test(w), w => 'It has the vowel ' + w.match(/[aeiou]/)[0].toUpperCase()],
+    21:[w => /ology$/.test(w), () => 'It doesn\'t end in -ology'],
+    26:starts('z'), 72:starts('q'), 205:starts('x'),
+    73:has('oo', 'O'), 207:has('ee', 'E'),
+    74:[w => [...'aeiou'].every(c => w.includes(c)), w => 'It\'s missing ' + [...'aeiou'].find(c => !w.includes(c)).toUpperCase()],
+    79:[w => w[0] === w[w.length - 1], w => 'It starts with ' + w[0].toUpperCase() + ' and ends with ' + w[w.length - 1].toUpperCase()],
+    86:[w => /q(?!u)/.test(w), w => w.includes('q') ? 'The Q has a U after it' : 'There\'s no Q in it'],
+    88:[w => w.length >= 9, w => 'That\'s ' + w.length + ' letters, not nine or more'],
+    96:[w => w.length === 5, w => 'That\'s ' + w.length + ' letters, not five'],
+    160:[w => /^[a-m]+$/.test(w), w => 'It has the letter ' + w.match(/[^a-m]/)[0].toUpperCase()],
+    212:[w => !/[gjpqy]/.test(w), w => 'The letter ' + w.match(/[gjpqy]/)[0] + ' goes below the line'],
+  };
+})();
+function letterNo(p, raw){
+  const L = LETTERS[p.id], w = norm(raw); if (!L || w.length < 2 || L[0](w)) return null;
+  return {valid:false, wildcard:false, canonical:raw.trim().slice(0, 40), tier:1, reason:L[1](w), fact:'', ai:true, jv:JV};
+}
+function savedVerdict(p, raw){ const no = letterNo(p, raw); if (no) return no; const J = (S.judged[p.id] || {})[norm(raw)]; return J && (!J.ai || J.jv === JV) ? J : null; }
 function judgedHit(p, raw, J){
   const label = J.canonical || raw, key = norm(label), as = J.base && key !== norm(raw) ? raw.trim().slice(0, 40) : '';
   if (J.valid) {
@@ -1610,6 +1635,7 @@ async function askJudge(p, raw, second){
 }
 let SAMPLE;
 async function judge(p, raw){
+  const no = letterNo(p, raw); if (no) return no;
   if (APP) {
     if (SUPA && navigator.onLine !== false) {   // free AI judge (Supabase function + Gemini); falls back to the offline check
       try { const v = await askJudge(p, raw); if (v) return v; } catch (e) { console.warn('ai judge', e); }
