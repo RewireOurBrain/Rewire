@@ -1616,14 +1616,14 @@ function judgedHit(p, raw, J){
 const hitTier = (p, h) => h.listed ? rarity(p, SUPA ? ckey(h) : h.key, h.tier).tier : h.tier;
 const sameKey = (list, h, me) => list.findIndex(a => a !== me && !a.timeout && stem(a.key || '') === stem(h.key));
 let spellTry = null;   // the prompt that already had its free spelling retry
-const spellNo = J => J.ai && !J.valid && !J.wild && !J.sp && /spell|\btypo\b/i.test(J.reason);
+const spellNo = J => J.ai && !J.valid && !J.wild && /spell|\btypo\b/i.test(J.reason);
 async function unknown(raw){
   const p = B[cur.pids[cur.ans.length % cur.pids.length]], n = norm(raw);
   const left = TM ? TM.end - Date.now() : 0, sec = TM ? TM.sec : 0;
   const settle = J => {
     const h = judgedHit(p, raw, J), u = h.tier && cur.mode !== 'road' ? sameKey(cur.ans, h) : -1;
     const again = why => { $('pLock').disabled = false; $('pLock').textContent = 'Lock in'; $('pNote').textContent = why; shake($('ans')); $('ans').focus(); flit('fP', 'idle'); if (left > 0) startTimer(sec, left); };
-    if (spellNo(J) && (S.relaxed || left > 0) && !(spellTry && spellTry.c === cur && spellTry.i === cur.ans.length)) { spellTry = {c:cur, i:cur.ans.length}; return again('Check the spelling · no points lost, try again'); }
+    if (spellNo(J) && (S.relaxed || left > 0) && !(spellTry && spellTry.c === cur && spellTry.i === cur.ans.length)) { spellTry = {c:cur, i:cur.ans.length}; if (J.sp) $('ans').value = J.canonical; return again(J.sp ? 'Spelling fixed for you · lock it in' : 'Check the spelling · no points lost, try again'); }
     if (u < 0) return finalize(h, raw);
     const why = (h.as ? 'Counts as ' + h.label + ' · used' : 'Used') + ' on prompt ' + (u + 1);
     if (!S.relaxed && left <= 0) return finalize({tier:0, key:n, label:raw, reason:why}, raw);   // time was already up
