@@ -822,6 +822,24 @@ function idx(p){
 function lookup(p, raw){ const m = idx(p), n = norm(raw); return m[n] || m[stem(n)] || null; }
 function lev(a, b){ if (Math.abs(a.length - b.length) > 2) return 9; const d = Array.from({length:a.length+1}, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)); return d[a.length][b.length]; }
 function suggest(p, raw){ const n = norm(raw); if (n.length < 4) return null; let best = null, bd = 9; for (const [k, v] of Object.entries(idx(p))) { const d = lev(n, k); if (d < bd) { bd = d; best = v; } } return best && bd <= (n.length > 6 ? 2 : 1) ? best : null; }
+/* A looser match for "Did you mean": compares how two words sound, so "jiraf" finds giraffe. It only ever asks, never scores by itself. */
+const say = s => norm(s).replace(/^(kn|gn|pn)/, 'n').replace(/^wr/, 'r').replace(/^wh/, 'w').replace(/ph/g, 'f').replace(/tch/g, 'ch').replace(/ck|q/g, 'k').replace(/x/g, 'ks').replace(/sc(?=[eiy])/g, 's').replace(/c(?=[eiy])/g, 's').replace(/c(?!h)/g, 'k').replace(/g(?=[eiy])/g, 'j').replace(/gh/g, '').replace(/z/g, 's').replace(/y/g, 'i').replace(/(.)\1+/g, '$1').replace(/e$/, '');
+function soundGap(a, b){   // edit distance where a wrong vowel or two swapped letters cost less
+  const V = /[aeiou]/, d = [];
+  for (let i = 0; i <= a.length; i++) { d[i] = [i]; for (let j = 1; j <= b.length; j++) {
+    if (!i) { d[0][j] = j; continue; }
+    const x = a[i-1], y = b[j-1];
+    d[i][j] = Math.min(d[i-1][j] + (V.test(x) ? .6 : 1), d[i][j-1] + (V.test(y) ? .6 : 1), d[i-1][j-1] + (x === y ? 0 : V.test(x) && V.test(y) ? .4 : 1));
+    if (i > 1 && j > 1 && x === b[j-2] && y === a[i-2]) d[i][j] = Math.min(d[i][j], d[i-2][j-2] + .8);
+  } }
+  return d[a.length][b.length] / Math.max(a.length, b.length);
+}
+function didYouMean(p, raw){
+  const sg = suggest(p, raw), n = norm(raw), a = say(raw); if (sg || n.length < 4) return sg;
+  let best = null, bd = .15;
+  for (const [k, v] of Object.entries(idx(p))) { if (k.length < 4 || Math.abs(k.length - n.length) > 3) continue; const b = say(k); if (!b || b[0] !== a[0]) continue; const d = soundGap(a, b); if (d <= bd) { bd = d; best = v; } }
+  return best;
+}
 function est(p){
   if (p._e) return p._e;
   const m = {}, W = [0, 60, 25, 12, 3];
@@ -1550,20 +1568,20 @@ function lockIn(){
   const u = usedBefore(key);
   if (u >= 0 && cur.mode !== 'road') { $('pNote').textContent = 'Used on prompt ' + (u + 1) + ' · try another'; shake($('ans')); return; }
   if (hit) return finalize(hit, raw);
-  const sg = suggest(p, raw);
+  const sg = didYouMean(p, raw);
   if (sg) { meanFor = sg; $('pMeanW').textContent = sg.label + '?'; $('pMean').hidden = false; return; }
   unknown(raw);
 }
 function shake(el){ el.classList.remove('shake'); el.offsetWidth; el.classList.add('shake'); buzz([20, 40, 20]); }
 /* ---------- what a judge's verdict is worth ----------
    "Chinese kettle" counts as "kettle": the judge names the plain item, and if that's on the question's own list it scores as listed. */
-const JV = 6;   // judge rules version; verdicts saved on the phone under older rules are asked again
+const JV = 7;   // judge rules version; verdicts saved on the phone under older rules are asked again
 function keepVerdict(p, raw, v){
-  return (S.judged[p.id] || (S.judged[p.id] = {}))[norm(raw)] = {valid:!!v.valid, wild:!v.valid && !!v.wildcard, tier:Math.min(4, Math.max(1, Math.round(+v.tier || 3))), canonical:String(v.canonical || raw).slice(0, 40), reason:String(v.reason || '').slice(0, 140), fact:String(v.fact || '').slice(0, 180), wiki:v.wiki || null, unchecked:!!v.unchecked, ai:!!v.ai, base:!!v.base, jv:v.jv || 0};
+  return (S.judged[p.id] || (S.judged[p.id] = {}))[norm(raw)] = {valid:!!v.valid, wild:!v.valid && !!v.wildcard, tier:Math.min(4, Math.max(1, Math.round(+v.tier || 3))), canonical:String(v.canonical || raw).slice(0, 40), reason:String(v.reason || '').slice(0, 140), fact:String(v.fact || '').slice(0, 180), wiki:v.wiki || null, unchecked:!!v.unchecked, ai:!!v.ai, base:!!v.base, sp:!!v.respelled, jv:v.jv || 0};
 }
 function savedVerdict(p, raw){ const J = (S.judged[p.id] || {})[norm(raw)]; return J && (!J.ai || J.jv === JV) ? J : null; }
 function judgedHit(p, raw, J){
-  const label = J.canonical || raw, key = norm(label), as = J.base && key !== norm(raw) ? raw.trim().slice(0, 40) : '';
+  const label = J.canonical || raw, key = norm(label), as = (J.base || J.sp) && key !== norm(raw) ? raw.trim().slice(0, 40) : '';
   if (J.valid) {
     const L = J.ai ? lookup(p, label) : null;
     return L ? Object.assign({}, L, {fact:J.fact, as, listed:true}) : {tier:J.tier, key, label, fact:J.fact, judged:true, wiki:J.wiki, unchecked:J.unchecked, ai:J.ai, as};
@@ -1572,16 +1590,19 @@ function judgedHit(p, raw, J){
 }
 const hitTier = (p, h) => h.listed ? rarity(p, SUPA ? ckey(h) : h.key, h.tier).tier : h.tier;
 const sameKey = (list, h, me) => list.findIndex(a => a !== me && !a.timeout && stem(a.key || '') === stem(h.key));
+let spellTry = null;   // the prompt that already had its free spelling retry
+const spellNo = J => J.ai && !J.valid && !J.wild && !J.sp && /spell|\btypo\b/i.test(J.reason);
 async function unknown(raw){
   const p = B[cur.pids[cur.ans.length % cur.pids.length]], n = norm(raw);
   const left = TM ? TM.end - Date.now() : 0, sec = TM ? TM.sec : 0;
   const settle = J => {
     const h = judgedHit(p, raw, J), u = h.tier && cur.mode !== 'road' ? sameKey(cur.ans, h) : -1;
+    const again = why => { $('pLock').disabled = false; $('pLock').textContent = 'Lock in'; $('pNote').textContent = why; shake($('ans')); $('ans').focus(); flit('fP', 'idle'); if (left > 0) startTimer(sec, left); };
+    if (spellNo(J) && (S.relaxed || left > 0) && !(spellTry && spellTry.c === cur && spellTry.i === cur.ans.length)) { spellTry = {c:cur, i:cur.ans.length}; return again('Check the spelling · no points lost, try again'); }
     if (u < 0) return finalize(h, raw);
     const why = (h.as ? 'Counts as ' + h.label + ' · used' : 'Used') + ' on prompt ' + (u + 1);
     if (!S.relaxed && left <= 0) return finalize({tier:0, key:n, label:raw, reason:why}, raw);   // time was already up
-    $('pLock').disabled = false; $('pLock').textContent = 'Lock in'; $('pNote').textContent = why + ' · try another'; shake($('ans')); $('ans').focus(); flit('fP', 'idle');
-    if (left > 0) startTimer(sec, left);
+    again(why + ' · try another');
   };
   const J = savedVerdict(p, raw); if (J) return settle(J);
   stopTimer(); flit('fP', 'think');
