@@ -945,7 +945,7 @@ async function rpc(fn, args){
   if (!r.ok) { const e = new Error(fn + ' ' + r.status); e.status = r.status; throw e; }
   return r.json();
 }
-function queue(fn, args){ (S.out || (S.out = [])).push({fn, args}); if (S.out.length > 300) S.out.splice(0, S.out.length - 300); save(); flush(); }
+function queue(fn, args){ if (S.test) return; (S.out || (S.out = [])).push({fn, args}); if (S.out.length > 300) S.out.splice(0, S.out.length - 300); save(); flush(); }
 let flushing = false;
 async function flush(){
   if (!SUPA || flushing || !(S.out || []).length) return;
@@ -1026,10 +1026,10 @@ function dayRow(d){
   return {d, run:r ? Math.max(0, Math.round((r.score || 0) + (r.bonus ? r.bonus.score || 0 : 0) - [...(r.ans || []), ...((r.bonus || {}).ans || [])].reduce((s, a) => s + (a.self ? a.pts : 0) + (a.cb || 0), 0))) : 0, extra:Math.round(((S.lb || {})['d' + d] || 0) + (j && j.done ? j.score : 0)), n:r ? Math.min(7, (r.ans || []).length) : 0, road:Math.round((S.hr || {})['d' + d] || 0), jam:j && j.done ? j.score : 0};
 }
 let lbT = null, lbRun = false, lbAgain = 0;
-function lbSoon(full, ms = 2500){ if (!SUPA || !S.me) return; lbAgain = Math.max(lbAgain, full ? 2 : 1); clearTimeout(lbT); lbT = setTimeout(lbSync, ms); }
+function lbSoon(full, ms = 2500){ if (!SUPA || !S.me || S.test) return; lbAgain = Math.max(lbAgain, full ? 2 : 1); clearTimeout(lbT); lbT = setTimeout(lbSync, ms); }
 const cloudCopy = () => { const c = JSON.parse(JSON.stringify(S)); ['out', 'dev', 'me', 'syncT', 'lbs'].forEach(k => delete c[k]); if (JSON.stringify(c).length > 380000) c.judged = {}; return c; };
 async function lbSync(){
-  if (!SUPA || !S.me || lbRun) return;
+  if (!SUPA || !S.me || lbRun || S.test) return;
   lbRun = true; const full = lbAgain === 2; lbAgain = 0;
   try {
     const sent = S.lbs || (S.lbs = {}), days = [];
@@ -1061,9 +1061,9 @@ function mergeSave(a, b){
   return m;
 }
 async function cloudPull(){
-  if (!SUPA || !S.me) return;
+  if (!SUPA || !S.me || S.test) return;
   const r = await rpc('rw_pull', {p_dev:devId(), p_base:S.syncT ?? null});
-  if (!r || !r.save || r.save.v !== 1) return;
+  if (S.test || !r || !r.save || r.save.v !== 1) return;
   if (cur && !cur.done && !$('title').classList.contains('on')) return;   // never swap progress under a run in play
   const keep = {out:S.out, dev:S.dev, me:S.me, lbs:S.lbs}; S = Object.assign(mergeSave(S, r.save), keep, {syncT:r.t}); save(); renderTitle();
 }
@@ -1150,6 +1150,30 @@ const MARK = (() => {
   return `<svg class="mark" viewBox="0 0 15 15" role="img" aria-label="Creator of Rewire"><rect width="15" height="15" rx="4" fill="#2A2440"/>${px}</svg>`;
 })();
 const mine0 = () => !!(S.me && S.me.c);
+/* the creator's test run: today's daily run and bonus round can be played again, and none of it counts.
+   The real progress waits untouched in S.test.real. Nothing is sent while S.test is set, and the real progress comes back
+   on "Back to my real run", on Open road or the Jam, or the next day. */
+const TEST_KEEP = ['me', 'dev', 'out', 'lbs', 'syncT', 'asked', 'ahead', 'vd', 'recapW', 'judged', 'sound', 'music', 'relaxed', 'haptic', 'chat', 'call'];   // changes to these are real even during a test
+function realS(){
+  if (!S.test) return S;
+  const m = Object.assign(fresh(), JSON.parse(JSON.stringify(S.test.real)));
+  TEST_KEEP.forEach(k => { if (S[k] === undefined) delete m[k]; else m[k] = S[k]; });
+  return m;
+}
+function endTest(){ if (!S.test) return; S = realS(); save(); lbSoon(true, 200); }
+function resetRun(){
+  if (!mine0()) return;
+  if (busy) return toast('Still checking your last answer. Try again in a moment.');
+  const real = JSON.parse(JSON.stringify(realS()));
+  S = Object.assign(fresh(), JSON.parse(JSON.stringify(real)), {test:{d:TODAY, real}, pending:[]});
+  delete S.runs[DK]; delete S.quests[DK]; S.tapes = S.tapes.filter(t => t.d !== TODAY || t.jam);
+  if (S.lastDay === TODAY) { S.streak = Math.max(0, S.streak - 1); S.lastDay = S.streak ? TODAY - 1 : null; }   // so finishing the test shows the streak going up again
+  save(); closeSheet(); renderTitle(); show('title'); toast('Run No.' + TODAY + ' is fresh · this one won’t count');
+}
+function backToReal(){
+  if (busy) return toast('Still checking your last answer. Try again in a moment.');
+  endTest(); closeSheet(); renderTitle(); show('title'); toast('Back to your real run');
+}
 /* names */
 const NAME_ERR = {bad:'Use 2 to 12 letters or numbers', taken:'Someone already has that name', rude:'Pick a different name', slow:'Too many new names from here today. Try tomorrow.'};
 const newCode = () => { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', out = []; while (out.length < 12) { const b = crypto.getRandomValues(new Uint8Array(1))[0]; if (b < 248) out.push(A[b % 31]); } return out.join('').replace(/(.{4})(?=.)/g, '$1-'); };
@@ -1191,7 +1215,7 @@ function codeSheet(){
     try {
       const r = await rpc('rw_restore', {p_code:c});
       if (!r || r.err) { er.textContent = r && r.err === 'slow' ? 'Too many tries. Wait an hour.' : 'No player has that code'; shake($('cdI')); return; }
-      await flush();   // this phone's earlier answers go out under its old id first
+      endTest(); await flush();   // this phone's earlier answers go out under its old id first
       const mine = S; S = r.save && r.save.v === 1 ? mergeSave(mine, r.save) : mine;
       Object.assign(S, {dev:r.dev, me:{name:r.name, id:r.id, code:c.replace(/(.{4})(?=.)/g, '$1-')}, syncT:r.t ?? undefined, out:mine.out || [], lbs:{}});
       save(); closeSheet(); renderTitle(); show('title'); toast('Welcome back, ' + S.me.name + ' · ' + S.xp + ' xp'); lbAgain = 2; await lbSync(); lbBoot();
@@ -1200,7 +1224,9 @@ function codeSheet(){
 }
 /* the leaderboard card on the tally */
 function renderPlace(){
-  const el = $('yPlace'); if (!el) return; el.hidden = !(SUPA && LB.on); if (el.hidden) return;
+  const el = $('yPlace'); if (!el) return;
+  if (S.test) { el.hidden = false; el.innerHTML = `<p class="lab" style="color:var(--mus)">Test run</p><p style="font:600 15px/1.4 var(--T);margin:6px 0 12px">None of this counts. Your real run, streak and board score are safe.</p><button class="btn sm" id="yAgain">↻ Reset and play again</button><button class="lab lnk" id="yReal" style="display:block;margin:10px auto 0;min-height:44px">Back to my real run</button>`; $('yAgain').onclick = resetRun; $('yReal').onclick = backToReal; return; }
+  el.hidden = !(SUPA && LB.on); if (el.hidden) return;
   const hi = !!LB.high.week, pl = S.me && place(topRows());
   el.innerHTML = S.me ? `<div class="row"><p class="lab" style="color:var(--mus)">${hi ? 'Best daily run' : 'Leaderboard'} · this week</p><button class="lab lnk" id="yBoard">See all</button></div><div class="ypl"><span class="disp">${pl ? ord(pl.r.pos) : '–'}</span><p>${pl ? 'of ' + pl.r.total + ' · ' + pl.r.pts + ' pts<br>' + esc(gapLine(pl)) : 'Updating…'}</p></div><button class="btn sm" id="yRoad">▶︎ Keep climbing · Open road</button>`
     : `<p class="lab" style="color:var(--mus)">Leaderboard</p><p class="disp" style="font-size:24px;margin:8px 0 12px">Put this score on the board</p><button class="btn sm" id="yName">Add my name</button>`;
@@ -1443,7 +1469,7 @@ function renderTitle(){
   if (typeof renderWknd === 'function') renderWknd();
   renderStrip();
   const r = runToday(), rk = rankOf(S.xp);
-  $('tNo').textContent = 'No.' + TODAY; $('tNo2').textContent = TODAY + '/∞';
+  $('tNo').textContent = (S.test ? 'Test ' : 'No.') + TODAY; $('tNo2').textContent = TODAY + '/∞';
   $('tStreak').textContent = S.streak + (S.streak === 1 ? ' day' : ' days');
   $('tPlayers').textContent = players > 1 ? players + ' players' : 'You';
   $('tRank').textContent = pad(rk + 1, 2) + ' ' + RANKS[rk][1];
@@ -1498,6 +1524,7 @@ function startBonus(){
   save(); openPrompt(true);
 }
 function startRoad(){
+  endTest();
   processPending();
   cur = {mode:'road', pids:roadSet(), ans:[], score:0, combo:1, maxCombo:1, lives:3, done:false};
   openPrompt(true);
@@ -1978,7 +2005,7 @@ function showTally(){
   const b = r.bonus;
   if (!$('tally').classList.contains('on')) setTimeout(tallyPlace, 0); else renderPlace();
   show('tally'); flushRank();
-  $('yNo').textContent = 'No.' + TODAY;
+  $('yNo').textContent = 'No.' + TODAY + (S.test ? ' · test' : '');
   const t = new Date(r.ended || Date.now()); $('yTime').textContent = t.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
   $('yCount').textContent = r.ans.length + '/7';
   const base = r.ans.reduce((s, a) => s + TIERS[a.tier].pts * (a.pending || a.u ? 0 : 1), 0);
@@ -2009,7 +2036,7 @@ $('yBonus').addEventListener('click', startBonus);
 
 $('yHome').addEventListener('click', () => { renderTitle(); show('title'); });
 const GAME_URL = 'https://rewireourbrain.github.io/';
-const shareText = r => `REWIRE No.${TODAY} · ${pad(r.score)} pts\n${r.ans.map(a => a.u ? '❔' : TIERS[a.tier].sq).join('')}\nCan you say what nobody else would?\n${APP ? location.href.split('#')[0].split('?')[0] : GAME_URL}`;
+const shareText = r => `REWIRE No.${TODAY}${S.test ? ' (test run)' : ''} · ${pad(r.score)} pts\n${r.ans.map(a => a.u ? '❔' : TIERS[a.tier].sq).join('')}\nCan you say what nobody else would?\n${APP ? location.href.split('#')[0].split('?')[0] : GAME_URL}`;
 $('yShare').addEventListener('click', async () => {
   const r = runToday(); if (!r) return;
   const txt = shareText(r);
@@ -2147,6 +2174,7 @@ function renderWknd(){
 }
 function jamStart(){
   if (JAM_ID == null) return;
+  endTest();
   const j = S.jam[JAM_ID];
   if (j && j.done) return jamEnd(true);
   const p = jamPrompt(JAM_ID);
@@ -2253,6 +2281,7 @@ function rankUp(i){
 function settings(){
   sheet(`<p class="disp" style="font-size:30px">Settings</p>
   ${SUPA && LB.on ? (S.me ? `<div class="card" style="margin-top:12px"><div class="row"><span><span class="lab"><b>Playing as</b></span><b style="font:400 22px var(--D)">${esc(S.me.name)}${mine0() ? MARK : ''}</b></span><button class="lab lnk" id="stN">Change</button></div><div class="row" style="margin-top:8px"><button class="lab lnk" id="stC">Show my Kitsu code</button><button class="lab lnk" id="stF">Leave the board</button></div></div>` : `<div class="row" style="margin-top:12px;gap:8px"><button class="btn sm" id="stN" style="flex:1">Add my name</button><button class="btn sm alt" id="stK" style="flex:1">I have a code</button></div>`) : ''}
+  ${mine0() && (S.test || (runToday() || {ans:[]}).ans.length) ? `<div class="card" style="margin-top:12px"><p class="lab"><b>Only you see this</b>${S.test ? 'You’re on a test run. Nothing counts until you go back.' : 'Play today’s run again as a test. Your real score, streak and board place stay as they are.'}</p><button class="btn sm" id="stR" style="margin-top:10px">↻ Reset today’s run</button>${S.test ? '<button class="lab lnk" id="stB" style="display:block;margin:10px auto 0;min-height:44px">Back to my real run</button>' : ''}</div>` : ''}
   <label class="row" style="margin-top:14px;min-height:44px"><span>Sound effects</span><input type="checkbox" id="setSound" ${S.sound ? 'checked' : ''} style="width:22px;height:22px"></label>
   <label class="row" style="min-height:44px"><span>Background music during runs</span><input type="checkbox" id="setMusic" ${S.music ? 'checked' : ''} style="width:22px;height:22px"></label>
   <label class="row" style="min-height:44px"><span>Haptics (iPhone and Android)</span><input type="checkbox" id="setHap" ${S.haptic !== false ? 'checked' : ''} style="width:22px;height:22px"></label>
@@ -2270,15 +2299,17 @@ function settings(){
   <button class="btn sm alt" id="shOk" style="margin-top:14px">Done</button>`);
   if ($('stN')) $('stN').onclick = () => nameSheet();
   if ($('stK')) $('stK').onclick = codeSheet;
+  if ($('stR')) $('stR').onclick = resetRun;
+  if ($('stB')) $('stB').onclick = backToReal;
   if ($('stC')) $('stC').onclick = () => codeShow(false);
-  if ($('stF')) $('stF').onclick = () => { sheet(`<p class="disp" style="font-size:28px">Leave the board?</p><p style="font:500 15px/1.45 var(--T);margin-top:10px">Your name, points and online copy are deleted, and your Kitsu code stops working. Progress on this phone stays.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px"><button class="btn sm alt" id="shOk">Stay</button><button class="btn sm" id="fgY">Leave</button></div>`); $('shOk').onclick = closeSheet; $('fgY').onclick = async () => { try { await rpc('rw_forget', {p_dev:devId()}); S.me = null; S.lbs = {}; delete S.syncT; S.asked = 1; save(); LB.week = LB.all = null; closeSheet(); toast('You’re off the board'); lbBoot(); } catch (e) { toast('No connection. Try again in a moment.'); } }; };
+  if ($('stF')) $('stF').onclick = () => { sheet(`<p class="disp" style="font-size:28px">Leave the board?</p><p style="font:500 15px/1.45 var(--T);margin-top:10px">Your name, points and online copy are deleted, and your Kitsu code stops working. Progress on this phone stays.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px"><button class="btn sm alt" id="shOk">Stay</button><button class="btn sm" id="fgY">Leave</button></div>`); $('shOk').onclick = closeSheet; $('fgY').onclick = async () => { try { await rpc('rw_forget', {p_dev:devId()}); endTest(); S.me = null; S.lbs = {}; delete S.syncT; S.asked = 1; save(); LB.week = LB.all = null; closeSheet(); toast('You’re off the board'); lbBoot(); } catch (e) { toast('No connection. Try again in a moment.'); } }; };
   $('setSound').onchange = e => { S.sound = e.target.checked; if (!S.sound) ambStop(); save(); };
   $('setMusic').onchange = e => { S.music = e.target.checked; if (!S.music) ambStop(); save(); };
   $('setRelax').onchange = e => { S.relaxed = e.target.checked; save(); };
   $('setHap').onchange = e => { S.haptic = e.target.checked; save(); if (S.haptic) buzz(15); };
   $('setChat').onchange = e => { S.chat = e.target.checked; save(); };
   if ($('setCall')) $('setCall').onchange = e => { S.call = e.target.checked; save(); };
-  $('setBk').onclick = async () => { const dl = await useDl(); if (!dl) { toast('Saving files isn\'t available here'); return; } const r = await dl.save({filename:'rewire-backup-' + TODAY + '.json', data:new Blob([JSON.stringify(S)], {type:'application/json'})}).catch(() => null); toast(r && r.ok ? 'Backup saved' : 'Backup not saved'); };
+  $('setBk').onclick = async () => { const dl = await useDl(); if (!dl) { toast('Saving files isn\'t available here'); return; } const r = await dl.save({filename:'rewire-backup-' + TODAY + '.json', data:new Blob([JSON.stringify(realS())], {type:'application/json'})}).catch(() => null); toast(r && r.ok ? 'Backup saved' : 'Backup not saved'); };
   $('setRs').onclick = () => $('setRf').click();
   $('setRf').onchange = async e => { const f = e.target.files && e.target.files[0]; if (!f) return; try { const r = JSON.parse(await f.text()); if (!r || r.v !== 1 || typeof r.xp !== 'number') throw 0; S = Object.assign(fresh(), r, S.me ? {me:S.me, dev:S.dev, syncT:S.syncT} : {}); S.t = Date.now(); save(); lbSoon(true); closeSheet(); renderTitle(); toast('Progress restored · ' + S.xp + ' xp'); } catch (er) { toast('That file isn\'t a Rewire backup'); } };
   $('shOk').onclick = closeSheet;
@@ -2317,6 +2348,7 @@ $('pQuit').addEventListener('click', () => { stopTimer(); if (cur && cur.mode ==
 function hotSave(){ try { window.claude?.hot?.snapshot(() => ({ans:$('ans').value, scr:document.querySelector('.scr.on')?.id, mode:cur?.mode})); } catch (e) {} }
 $('ans').addEventListener('input', hotSave);
 function boot(d){
+  if (S.test && S.test.d !== TODAY) endTest();
   checkWard(true);
   setTimeout(() => { try { if ($('title').classList.contains('on') && S.recapW !== RW_LAST && weekStats(RW_LAST).ans.length) { S.recapW = RW_LAST; save(); showRecap(RW_LAST, 'title'); } } catch (e) {} }, 2700);
   bc($('tBc')); renderTitle();
