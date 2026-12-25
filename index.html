@@ -430,6 +430,194 @@ body:has(#splash) #fT .bub{opacity:0}#fT .bub{transition:opacity .3s}
 .ypl{display:flex;align-items:center;gap:14px;margin:8px 0 14px}.ypl .disp{font-size:44px;text-transform:none;line-height:1}.ypl p{font:600 15px/1.4 var(--T)}
 #yPlace .btn,#board .deep .btn{color:var(--ink)}
 #rLook{color:var(--ink);background:var(--paper)}#rLook small{display:block;font:500 13px/1.3 var(--T);text-transform:none;margin-top:4px}
+
+/* ---------- desktop: the same game laid out for a wide window. Everything here sits behind the size check, so phones and small tablets are untouched ---------- */
+.dcol{display:contents}
+.wo{display:none}   /* extras that only a wide window has room for */
+@media (min-width:1000px) and (min-height:560px){
+body{background:var(--paper)}
+#app{max-width:none;box-shadow:none}
+.scr{--g:clamp(32px,4vw,64px);padding:clamp(18px,3vh,34px) max(48px,calc(50% - 660px)) clamp(18px,3vh,30px)}
+.scr.on{display:grid;align-content:start;column-gap:var(--g)}
+.dcol{display:flex;flex-direction:column}
+.wo{display:block}
+.lab{font-size:12px}
+.cross{display:none}#title .cross{display:block}
+/* sheets become dialogs in the middle of the window */
+.sheet,.sheet:has(.nmI){place-items:center;padding:24px}
+.sheet>div,.sheet:has(.nmI)>div{max-width:520px;max-height:calc(100dvh - 48px);border:1.5px solid var(--ink);border-radius:22px;padding:26px 28px 28px;box-shadow:0 30px 70px -20px rgba(43,39,36,.6);animation:dlg .2s ease-out}
+@keyframes dlg{from{opacity:0;transform:translateY(12px) scale(.98)}}
+.toast{top:20px;transform:translate(-50%,-300%)}
+
+/* title */
+#title{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto auto;grid-template-areas:"meta meta" "logo kit" "info board" "info wknd" "start menu" "foot foot"}
+#title>.dots{grid-area:meta;margin:2px 0 0!important;align-self:start}
+#title>.dots+div{grid-area:meta;margin:0 0 0 110px!important}
+#title #tLogo,#title.two #tLogo{grid-area:logo;align-self:center;font-size:min(16.5vw,28vh,250px)!important;margin:0!important}
+#title .tmid{display:contents}
+#title .tinfo{grid-area:info;align-self:end;display:flex;gap:40px;align-items:flex-end}
+#title .tinfo #tBlurb{font-size:13px;opacity:1!important}#title .tinfo .row{margin:0!important}
+#title #fT{grid-area:kit;align-self:end;justify-self:end;--k:4px}
+#title .tcrop{width:calc(60*var(--k));height:calc(56*var(--k));position:relative;z-index:1}
+#title .tcrop img{width:calc(88*var(--k))!important;height:calc(88*var(--k))!important;margin:calc(-32*var(--k)) 0 0 calc(-12*var(--k))}
+#title #fT:before{content:"";position:absolute;left:50%;bottom:22px;width:calc(60*var(--k));height:calc(60*var(--k));transform:translateX(-50%);border-radius:50%;background:var(--mus);border:1.5px solid var(--ink)}
+#fT .bub{width:max-content;max-width:230px;right:56%;top:auto;bottom:calc(100% - 26px);z-index:2;font-size:16px}#title #fT .bub:after{right:22px;top:auto;bottom:-9px;transform:rotate(45deg)}
+#title #tStart{grid-area:start;margin:18px 0 0!important;padding:20px;font-size:28px;align-self:stretch}
+#title .lbStrip,#title.two .lbStrip{grid-area:board;margin:16px 0 0;min-height:64px}
+#title .wknd,#title.two .wknd{grid-area:wknd;margin:10px 0 0;padding:12px 16px}
+#title .menu3{grid-area:menu;margin:18px 0 0;gap:10px}#title .menu3 button{font-size:12px;min-height:64px}
+#title>div:last-child{grid-area:foot;margin:0!important;padding-top:20px!important}
+#title.two .bc{display:flex}
+
+/* play: the TV fills the window, Kitsu stands beside it, answer and Lock in share one row */
+#play{--side:264px;grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto}
+#play>.row .px{font-size:22px!important}
+#play .prog i{height:10px}#play .fuse b{height:12px;border-radius:6px}#pTime{font-size:22px}
+#play>.deep{margin-right:calc(var(--side) + 28px);display:flex;flex-direction:column;min-height:240px;padding:18px 20px}
+#play .tv{flex:1;display:flex;flex-direction:column;padding:16px 16px 10px}
+#play .crt{flex:1;display:grid;align-items:center;padding:20px clamp(28px,4vw,56px)}
+#pText{font-size:clamp(34px,min(4.3vw,7.4vh),62px)!important;line-height:.98;text-wrap:balance}
+#pText[data-len="1"]{font-size:clamp(30px,min(3.8vw,6.6vh),54px)!important}#pText[data-len="2"]{font-size:clamp(28px,min(3.3vw,5.8vh),46px)!important}
+#play>.deep>.row{padding-right:0!important}#play>.deep .lab{font-size:13px}
+#pLog{position:absolute;top:0;right:calc(-1*var(--side) - 28px);width:var(--side);color:var(--ink)}#play.dark #pLog{color:var(--paper)}
+.logr{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:6px;align-items:center;height:clamp(18px,3.9vh,34px);border-bottom:1.5px solid currentColor;font:600 15px/1 var(--T)}
+.logr i{font:500 12px var(--M);opacity:.6}.logr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25}.logr b{font:500 12px var(--M);color:var(--ink);background:var(--c);border:1px solid var(--ink);border-radius:6px;padding:2px 6px}
+.logr.nil{border-bottom-style:dashed;opacity:.45}.logr.now{border-bottom-color:var(--terra);opacity:1}
+#fP{right:calc(-1*var(--side) - 28px);bottom:0;width:var(--side)}
+#fP img{width:264px;height:264px}
+#fP .bub{top:auto;bottom:calc(100% - 84px);right:auto;left:50%;translate:-50% 0;font-size:16px;max-width:240px}#fP .bub:after{right:calc(50% - 6px);top:auto;bottom:-9px;transform:rotate(45deg)}
+#play>form{margin-top:20px!important;display:grid;grid-template-columns:minmax(0,1fr) var(--side);column-gap:28px}
+#play>form{position:relative}#play>form>label{grid-column:1/-1}
+#play>form>.mean{position:absolute;left:0;right:0;bottom:calc(100% - 14px);margin:0;z-index:4}#pMean .card{background:var(--paper);box-shadow:0 18px 40px -14px rgba(43,39,36,.7)}
+#ans{font-size:44px;padding:14px 20px}
+#play #pLock{grid-row:2;grid-column:2;margin-top:8px!important;font-size:26px}
+#play .note{grid-column:1}
+#pMean .card{display:flex;align-items:center;gap:20px;color:var(--ink)}#pMean .card>div{margin:0 0 0 auto!important;flex:none;width:380px}#pMean .card #pMeanW{margin:0!important}#pMean .card>.lab:last-child{display:none}
+#play .lives{margin-top:0!important;font-size:24px}
+#play #pQuit{padding-top:6px!important;margin-top:0!important;justify-self:center}
+.stage .band{height:240px}#stage #sMid{font-size:120px!important}#stage #sTop{font-size:24px!important}#stage #sBot{font-size:20px!important}.stage.boss .box{padding:26px 44px}
+
+/* reveal: your answer on the left, what it was worth on the right */
+#reveal{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+#reveal>.row{grid-column:1/-1}#reveal>.row .px{font-size:22px!important}
+#reveal .rvL{grid-area:2/1/4/2;justify-content:center;padding:0 0 clamp(110px,23vh,240px)}
+#reveal .rvR{grid-area:2/2/3/3;justify-content:center;padding:18px 0}
+#rWord{font-size:clamp(64px,min(8.6vw,14.5vh),124px)!important;line-height:.92}
+#rWord[style*="font-size"]{font-size:var(--fit)!important}
+#rQ{font:600 19px/1.35 var(--T);opacity:.8}#reveal.climb #rQ{opacity:.8}
+#rStamp{font-size:26px;padding:10px 18px}.rtick{font-size:32px}
+#reveal #rPts{font-size:56px!important}#reveal .rvL .row{margin-top:20px!important}#rSub{font-size:13px;max-width:380px}
+#fR{right:auto;top:auto;left:max(48px,calc(50% - 660px));bottom:clamp(18px,3vh,30px);flex-direction:row}
+#fR img{width:clamp(176px,33vh,352px);height:clamp(176px,33vh,352px)}
+#fR .bub{left:calc(100% + 4px);right:auto;top:30%;font-size:17px;max-width:280px}#fR .bub:after{right:auto;left:-9px;transform:rotate(135deg)}
+#reveal .ladder{margin-top:0;padding:18px 20px}#rOdds{font-size:32px}#reveal.settled .ladder{margin-top:0;padding:14px 18px}#reveal.settled #rOdds{font-size:26px}
+.rungs.chips i span,.rungs.chips i.on span,#reveal.settled .rungs.chips i span,#reveal.settled .rungs.chips i.on span{font-size:12px}
+#rDet{padding:18px 20px}#rFact{font-size:19px!important}#rRare{font-size:16px}#rDist span{font-size:13px}#rDist em,#rDist em.me{height:16px}
+#rNext{grid-area:3/2/4/3;position:static;margin:0!important;font-size:26px}
+#rQuest .card .disp{font-size:24px!important}#rQuest .card svg{width:96px}
+.burst{left:28%;top:42%}.burst i{width:13px;height:13px}
+
+/* tally */
+#tally{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start}
+#tally .tyL{grid-area:1/1/2/2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0 24px;align-items:stretch}
+#tally .tyR{grid-area:1/2/3/3}
+#tally #yHead{grid-column:1/-1;margin:0!important;font-size:min(8.4vw,16vh,122px)!important}#yHead br{display:none}#yHead .hl{margin:0 0 0 .16em}
+#tally .tyL>.lab{grid-column:1/-1;font-size:13px;margin-top:16px!important}#tally .tyL .lab{font-size:12px}
+#yCard,#yAns{margin-top:16px!important}
+#yAns{background:var(--paper)}.yar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:clamp(6px,1.15vh,14px) 0;border-bottom:1.5px dashed var(--ink)}.yar:last-child{border:0}
+.yar b,.yar small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.yar b{font:600 16px/1.25 var(--T)}.yar small{font:500 12.5px/1.3 var(--T);opacity:.7}
+.logr b.z,.yar em.z{color:var(--paper)}
+.yar em{font:500 13px var(--M);background:var(--c);border:1.5px solid var(--ink);border-radius:7px;padding:3px 8px}
+#fY{grid-area:2/1/3/2;position:relative;right:auto;top:auto;align-self:end;justify-self:start;margin-left:8px}
+#fY img{width:clamp(88px,16vh,140px);height:clamp(88px,16vh,140px)}
+#fY .bub{left:calc(100% + 6px);right:auto;top:32%;font-size:17px;max-width:320px}#fY .bub:after{right:auto;left:-9px;transform:rotate(135deg)}
+#tally .tyR>*:first-child:not([hidden]),#tally .tyR>[hidden]+*{margin-top:0!important}
+#tally .tyR>div:last-of-type{margin-top:0!important;padding-top:12px!important}
+
+/* leaderboard */
+#board{grid-template-columns:340px minmax(0,1fr);grid-template-rows:auto auto auto 1fr}
+#board>.row{grid-column:1/-1;margin-bottom:22px}
+#board .bdA{grid-area:2/1/3/2}#board .bdB{grid-area:3/1/4/2}#board .bdT{grid-area:2/2/5/3}
+#board .bdA .disp{margin-top:0!important;font-size:62px!important}
+#bHigh{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px 36px}#bHigh .hs,#bHigh .hs+.hs{margin-top:0}
+#bUpd{padding-top:14px!important;margin-top:0!important;text-align:left!important}
+#board #bList{margin-top:0}
+#board .lbr{min-height:clamp(52px,8.2vh,76px)}#board .lbn b{font-size:19px}#board .lbs{font-size:30px}#board .lbp{font-size:25px}
+
+/* mixtapes */
+#tapes>.row,#ward>.row,#hub>.row{margin-bottom:22px}
+#tapes>.disp{margin-top:0!important;font-size:76px!important}#tapes>.disp br{display:none}#tapes>.disp .hl{margin-left:.22em}
+.tapes{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:26px 22px;margin-top:22px}
+
+/* wardrobe: Kitsu stays in view while you try things on */
+#ward{grid-template-columns:400px minmax(0,1fr)}#ward>.row{grid-column:1/-1}
+#ward .wdL{position:sticky;top:24px;align-self:start}
+.wHero{margin-top:0;padding:28px 16px}.wHero .crop{width:360px;height:336px}.wHero .crop img{width:528px;height:528px;margin:-192px 0 0 -72px}
+.wgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:0}.wc{padding:16px 10px}
+
+/* quest log */
+#hub{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}#hub>.row{grid-column:1/-1}
+#hub .hbL .top{margin-top:0!important}#hub .hbL .top>.disp{font-size:min(5.4vw,74px)!important;align-self:center}#hub .top>.disp br{display:none}#hub .top .hl{margin:0 0 0 .16em}#hub #hQuests{margin-top:24px!important}
+#hub .hbR>.deep{margin-top:0!important}#hub #hWeek{font-size:36px!important}
+#hub #hStart{margin-top:14px!important;padding:16px}
+
+#hub{grid-template-rows:auto auto minmax(170px,1fr)}
+#hDays{grid-column:1/-1;margin-top:24px;border-top:1.5px solid var(--ink);padding-top:14px;display:flex;flex-direction:column;max-height:340px}
+.hdg{flex:1;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:10px;margin-top:8px}
+.hdg div{display:flex;flex-direction:column;justify-content:flex-end;text-align:center}
+.hdg b{font:400 18px var(--D)}.hdg i{display:block;border:1.5px solid var(--ink);border-radius:8px 8px 0 0;background:var(--teal);margin:4px 0 6px}
+.hdg .non i{border-style:dashed;background:none;opacity:.5}.hdg .pk i{background:var(--mus)}.hdg .tod i{background:var(--terra)}
+
+/* weekend jam */
+#jam>.row .px{font-size:22px!important}#jam .fuse b{height:12px;border-radius:6px}
+.jtop{gap:28px;margin-top:20px}.jtop img{width:264px;height:264px;order:2}
+#jam .jtop .crt{padding:44px 48px}#jText{font-size:clamp(36px,4.2vw,60px)!important;line-height:.98}
+#jAns{font-size:40px;padding:16px 20px}.jlist{gap:10px}.jc{font-size:17px;padding:8px 14px}
+#jam #jQuit{justify-self:center}
+
+/* weekly recap */
+#recap{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-content:center;padding-block:56px}
+#recap>.row{grid-column:1/-1;margin-bottom:12px}#recap .cap{font-size:12px}
+#recap .rcL,#recap .rcR{position:relative}
+.rcf{inset:20px}.rbig{font-size:min(9vw,16vh,132px);margin-top:6px}.rbig span{margin-left:-6px}
+.rk .crop{width:180px;height:168px}.rk .crop img{width:264px;height:264px;margin:-96px 0 0 -36px}.bub2{font-size:18px;padding:12px 16px}
+#recap .rrare{margin-top:12px;padding:18px 20px}#recap .rw{font-size:48px}
+#recap .rbox{padding:16px 18px}#recap .rbox b{font-size:32px}.rdays i{height:34px}
+
+/* splash and hook */
+.sp-t{font-size:min(20vw,25vh,240px)}.sp-ring{width:290px;height:290px}#spImg{width:264px;height:264px}.sp-line{font-size:19px;max-width:none}
+.hk-t{font-size:min(12vw,24vh,180px)}.hk-s{font-size:21px}
+}
+/* short laptop windows */
+@media (min-width:1000px) and (min-height:560px) and (max-height:760px){
+.sp-bar{display:none}
+#play .tv .ant{display:none}#play .tv{margin-top:12px}#play>.deep{padding:12px 16px}
+#play{--side:220px}#fP img{width:220px;height:220px}#fY{display:none}.logr{font-size:13px}.logr b{padding:0 5px}#pLog .lab{font-size:11px}#ans{font-size:36px;padding:12px 18px}#play #pLock{font-size:22px;padding:12px}
+#play>form{margin-top:12px!important}
+.wHero .crop{width:300px;height:280px}.wHero .crop img{width:440px;height:440px;margin:-160px 0 0 -60px}
+#tally .deep,#tally .card{padding:12px 16px}#tally .ypl{margin:4px 0 8px}
+.jtop img{width:176px;height:176px}#jam .jtop .crt{padding:26px 32px}
+#title #tStart{padding:15px}#title .menu3 button{min-height:56px}
+}
+@media (min-width:1000px) and (min-height:560px) and (max-height:880px){.sp-ring{width:190px;height:190px}#spImg{width:176px;height:176px}}
+@media (min-width:1000px) and (min-height:760px){#title #fT{--k:6px}}
+@media (min-width:1300px) and (min-height:860px){#title #fT{--k:7px}}
+/* big monitors: scale the whole thing up rather than leaving it small in the middle */
+@media (min-width:1800px) and (min-height:900px){.scr{zoom:1.2;min-height:calc(100dvh/1.2)}.sheet>div{zoom:1.15;max-height:calc((100dvh - 48px)/1.15)!important}}
+@media (min-width:2400px) and (min-height:1200px){.scr{zoom:1.5;min-height:calc(100dvh/1.5)}.sheet>div{zoom:1.35;max-height:calc((100dvh - 48px)/1.35)!important}}
+/* mouse and keyboard only */
+@media (min-width:1000px) and (min-height:560px) and (hover:hover) and (pointer:fine){
+.btn,.menu3 button,.lbStrip,.wc:not(.lock),.chip,#wkB{transition:transform .12s ease,box-shadow .12s ease,filter .12s ease}
+.btn:not([disabled]):hover{transform:translateY(-2px);box-shadow:0 5px 0 var(--ink),0 18px 30px -14px rgba(43,39,36,.45)}
+.btn:not([disabled]):active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.menu3 button:hover,.lbStrip:hover,.wc:not(.lock):hover,#wkB:hover{transform:translateY(-2px);box-shadow:0 3px 0 var(--ink)}
+button.lab:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.tapes>div svg{transition:transform .15s ease}.tapes>div:hover svg{transform:translateY(-4px) rotate(-1.5deg)}
+.lbr:not(.me):not(.top):hover{background:var(--paper2)}
+.wc.lock{cursor:default}
+#tStart:after,#pLock:after,#rNext:after{content:"Enter ↵";display:inline-block;vertical-align:middle;margin-left:14px;font:500 12px/1 var(--M);letter-spacing:.02em;text-transform:none;padding:5px 8px;border:1.5px solid currentColor;border-radius:7px;opacity:.75;position:relative;top:-2px}
+#rNext{color:var(--ink)}
+}
 </style>
 </head>
 <body>
@@ -454,10 +642,13 @@ body:has(#splash) #fT .bub{opacity:0}#fT .bub{transition:opacity .3s}
 
 <section class="scr" id="hub">
  <div class="row lab"><button id="hBack" class="lab">◀ Title</button><span>Manual · p.04</span><span id="hStreak">Streak · 0</span></div>
+ <div class="dcol hbL">
  <div class="top" style="margin-top:18px"><p class="disp" style="font-size:60px">QUEST<br><span class="hl" style="background:var(--teal)">LOG</span></p>
   <div style="width:120px;height:120px;border-radius:50%;background:var(--mus);border:1.5px solid var(--ink);display:grid;place-items:center;text-align:center;flex:none"><div><p class="disp" id="hRankN" style="font-size:42px">01</p><p class="lab" id="hRank" style="margin-top:4px">Tourist</p></div></div></div>
  <div id="hBar" style="margin-top:12px"></div>
  <div id="hQuests" style="margin-top:12px;border-top:1.5px solid var(--ink)"></div>
+ </div>
+ <div class="dcol hbR">
  <div class="deep" style="margin-top:16px;position:relative"><p class="lab" style="color:var(--mus)">— Weekly hunt</p><p class="disp" id="hWeek" style="font-size:28px;margin-top:8px"></p><div class="row" style="margin-top:10px"><span class="lab" id="hWeekR"></span><span class="px" id="hWeekP" style="font-size:13px;color:var(--mus)"></span></div></div>
  <div style="display:grid;grid-template-columns:repeat(4,1fr);border:1.5px solid var(--ink);border-radius:12px;overflow:hidden;margin-top:16px">
   <div style="background:var(--paper2);padding:8px"><p class="lab">Common</p><p class="disp" style="font-size:22px;margin-top:4px">+1</p></div><div style="background:var(--sky);padding:8px;border-left:1.5px solid var(--ink)"><p class="lab">Side</p><p class="disp" style="font-size:22px;margin-top:4px">+3</p></div><div style="background:var(--teal);padding:8px;border-left:1.5px solid var(--ink)"><p class="lab">Back</p><p class="disp" style="font-size:22px;margin-top:4px">+8</p></div><div style="background:var(--foil);padding:8px;border-left:1.5px solid var(--ink)"><p class="lab">Unchart.</p><p class="disp" style="font-size:22px;margin-top:4px">+15</p></div></div>
@@ -465,6 +656,8 @@ body:has(#splash) #fT .bub{opacity:0}#fT .bub{transition:opacity .3s}
  <button class="btn alt sm" id="hRecap" style="margin-top:14px">★ This week so far</button>
 
  <button class="btn" id="hStart" style="margin-top:auto;padding-top:14px">▶︎ Start run</button>
+ </div>
+ <div class="wo" id="hDays"></div>
 </section>
 
 <section class="scr" id="play">
@@ -477,6 +670,7 @@ body:has(#splash) #fT .bub{opacity:0}#fT .bub{transition:opacity .3s}
    <div class="crt"><p class="disp" id="pText" style="font-size:clamp(24px,8vw,34px);color:var(--ink)"></p><span class="roll" aria-hidden="true"></span></div>
    <div class="tvbar" aria-hidden="true"><span class="led"></span><span class="tvch" id="pCh">CH 01</span><span class="grill"><i></i><i></i><i></i><i></i></span><span class="knob"></span><span class="knob k2"></span></div></div>
   <div class="row" style="margin-top:10px;padding-right:84px"><span class="lab" id="pHint"></span><span class="lab" id="pBoss" style="color:var(--mus)"></span></div>
+  <div class="wo" id="pLog"></div>
   <div class="flit" id="fP"><div class="bub" hidden></div><img alt="" width="88" height="88"></div>
  </div>
  <form id="pForm" style="margin-top:44px" autocomplete="off">
@@ -488,16 +682,20 @@ body:has(#splash) #fT .bub{opacity:0}#fT .bub{transition:opacity .3s}
  </form>
  <div id="pLives" class="lives" style="margin-top:12px;text-align:center"></div>
  <button class="lab" id="pQuit" style="margin-top:auto;padding-top:16px;text-decoration:underline;align-self:center">Leave run (progress is saved)</button>
- <div class="stage" id="stage" hidden><div class="band slide"></div><div class="in pop"><div class="box"><p class="px" id="sTop" style="font-size:15px"></p><p class="disp" id="sMid" style="font-size:58px;margin:6px 0"></p><p class="px" id="sBot" style="font-size:13px"></p></div></div><p class="lab" style="position:absolute;bottom:40px;left:0;right:0">Tap to start</p></div>
+ <div class="stage" id="stage" hidden><div class="band slide"></div><div class="in pop"><div class="box"><p class="px" id="sTop" style="font-size:15px"></p><p class="disp" id="sMid" style="font-size:58px;margin:6px 0"></p><p class="px" id="sBot" style="font-size:13px"></p></div></div><p class="lab" style="position:absolute;bottom:40px;left:0;right:0" id="sTap">Tap to start</p></div>
 </section>
 
 <section class="scr" id="reveal">
  <div class="row"><span class="lab"><b>Score</b><span class="px" id="rScore" style="font-size:15px">000</span></span><span class="lab"><b id="rModeL">Prompt</b><span class="px" id="rNum" style="font-size:15px"></span></span><span class="lab" style="text-align:right"><b>Combo</b><span class="px" id="rCombo" style="font-size:15px">X1</span></span></div>
  <div class="burst" id="rBurst"></div>
  <div class="flit" id="fR" data-keep="5000"><div class="bub" hidden></div><img alt="" width="88" height="88"></div>
+ <div class="dcol rvL">
+ <p class="wo" id="rQ"></p>
  <div style="margin-top:26px;position:relative"><span class="stamp" id="rStamp">★ BACK ROAD ★</span><span class="rtick" id="rTick" hidden></span></div>
  <p class="disp" id="rWord"></p>
  <div class="row" style="margin-top:10px;align-items:flex-end"><p class="lab" id="rSub"></p><p class="px" id="rPts" style="font-size:26px;white-space:nowrap"></p></div>
+ </div>
+ <div class="dcol rvR">
  <div class="ladder" id="rLadder" hidden><p id="rOdds"></p><div class="rungs chips" id="rRungs"></div><p class="twist" id="rTwist" hidden></p><p class="could" id="rCould"></p><button type="button" class="lab moreb" id="rMoreB">More: full breakdown ▾</button></div>
  <div class="card unch" id="rUnch" hidden><p class="disp" style="font-size:22px;line-height:1.15">We couldn't check this one yet</p><p id="rUnchT" style="font:600 15px/1.4 var(--T);margin-top:8px">The AI judge is busy. We’re asking it again while you play. If your answer fits, its points land by themselves.</p><p class="lab" style="margin-top:10px">Wrong answers can't score</p></div>
  <div id="rDetW"><div><div class="card" id="rDet" style="margin-top:12px;color:var(--ink);background:var(--paper)">
@@ -512,34 +710,46 @@ body:has(#splash) #fT .bub{opacity:0}#fT .bub{transition:opacity .3s}
  <div id="rQuest" style="margin-top:12px"></div>
 
  <button class="btn sm alt" id="rLook" hidden style="margin:12px 0"></button>
+ </div>
  <button class="btn alt" id="rNext" style="margin-top:auto">▶︎ Next prompt</button>
 </section>
 
 <section class="scr" id="tally">
  <div class="cross" style="left:16px;top:16px"></div><div class="cross" style="right:16px;top:16px"></div>
  <div class="flit" id="fY" data-keep="6000"><div class="bub" hidden></div><img alt="" width="88" height="88"></div>
+ <div class="dcol tyL">
  <p class="disp" id="yHead" style="font-size:clamp(64px,22vw,90px);margin-top:30px">RUN<br><span class="hl" style="background:var(--apri)">CLEAR</span></p>
  <div class="lab" style="display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px"><div><b>Run</b><span id="yNo"></span></div><div><b>Time</b><span id="yTime"></span></div><div><b>Prompts</b><span id="yCount"></span></div></div>
  <div class="card lines" style="margin-top:14px" id="yCard"></div>
+ <div class="card wo" id="yAns"></div>
+ </div>
+ <div class="dcol tyR">
  <div class="deep" id="yPlace" hidden style="margin-top:12px"></div>
  <div id="yTapes" style="margin-top:12px"></div>
  <div class="deep" style="margin-top:12px"><div class="row"><span class="lab" style="color:var(--mus)">Tomorrow · <span id="yTNo"></span></span><span class="px" id="yCount2" style="font-size:14px;color:var(--teal)"></span></div><p id="yTom" style="font:600 15px/1.4 var(--T);margin-top:6px"></p></div>
 
  <div style="margin-top:auto;padding-top:16px"><pre class="card" id="yShareP" style="margin:0;background:#fff;color:var(--ink);padding:12px 16px;font:500 14px/1.5 var(--M);white-space:pre-wrap;word-break:break-word"></pre><button class="btn" id="yShare" style="margin-top:12px;width:100%">↗ Share today's run</button><button class="lab" id="yBonus" style="margin-top:12px;text-decoration:underline;align-self:center;display:block;margin-left:auto;margin-right:auto">Bonus round</button></div>
  <button class="lab" id="yHome" style="margin-top:12px;text-decoration:underline;align-self:center">Back to title</button>
+ </div>
 </section>
 
 <section class="scr" id="board">
  <div class="row lab"><button id="bBack" class="lab">◀ Back</button><span id="bCount"></span></div>
+ <div class="dcol bdA">
  <p class="disp" style="font-size:clamp(46px,14.5vw,62px);margin-top:18px">LEADER<br><span class="hl" style="background:var(--mus)">BOARD</span></p>
  <div class="bTabs" id="bView" hidden><button id="bHi" aria-pressed="true">High scores</button><button id="bTot" aria-pressed="false">Total points</button></div>
  <div class="bPer"><button class="lab" id="bWeek" aria-pressed="true">This week</button><button class="lab" id="bAll" aria-pressed="false">All time</button></div>
+ </div>
+ <div class="dcol bdT">
  <div id="bHigh" hidden></div>
  <ol class="lbl" id="bList"></ol>
+ </div>
+ <div class="dcol bdB">
  <div class="deep" style="margin-top:16px"><p class="disp" id="bGapT" style="font-size:24px;line-height:1.05"></p><p id="bGapS" style="font:500 15px/1.4 var(--T);margin:8px 0 14px"></p><button class="btn sm" id="bGo">▶︎ Start run</button></div>
  <button class="btn sm alt" id="bInv" style="margin-top:12px">↗ Invite a friend</button>
  <p id="bHow" style="font:500 13px/1.45 var(--T);margin-top:14px"></p>
  <p class="lab" id="bUpd" style="margin-top:auto;padding-top:12px;text-align:center"></p>
+ </div>
 </section>
 
 <section class="scr" id="tapes">
@@ -552,8 +762,10 @@ body:has(#splash) #fT .bub{opacity:0}#fT .bub{transition:opacity .3s}
 
 <section class="scr" id="ward">
  <div class="row lab"><button id="wBack" class="lab">◀ Title</button><span>Kitsu's wardrobe</span><span id="wCount">0/6</span></div>
+ <div class="dcol wdL">
  <div class="wHero"><span class="crop"><img id="wHero" alt="Kitsu in his outfit"></span><p class="lab" id="wWear" style="color:var(--mus);margin-top:6px"></p></div>
  <p class="lab" style="margin-top:12px">Unlock items by playing. One item per spot: head, face, neck, body, side.</p>
+ </div>
  <div class="wgrid" id="wGrid"></div>
 </section>
 
@@ -570,12 +782,16 @@ body:has(#splash) #fT .bub{opacity:0}#fT .bub{transition:opacity .3s}
 <section class="scr" id="recap">
  <div class="rcf"></div>
  <div class="row" style="position:relative"><span class="cap" id="cWeek"></span><span class="cap" id="cDates"></span></div>
+ <div class="dcol rcL">
  <p class="disp rbig" id="cHead"></p>
  <div class="rk"><span class="crop"><img id="cImg" alt=""></span><div class="bub2" id="cBub"></div></div>
  <div class="rrare"><p class="lab" id="cRareL" style="color:#8a8178"></p><p class="rw" id="cRare"></p><p id="cRareS" style="font-size:13px"></p></div>
+ </div>
+ <div class="dcol rcR">
  <div class="rbox"><div class="row"><span class="cap">Weirdness score</span><span class="px" style="font-size:18px;color:var(--mus)"><span id="cScore">0</span> <span id="cDelta" style="font-size:12px;color:var(--teal)"></span></span></div><div class="rbar"><i id="cBar"></i></div></div>
  <div class="rgrid"><div class="rbox"><span class="cap">Days played</span><div class="rdays" id="cDays"></div></div><div class="rbox"><span class="cap">Best combo</span><b class="px" id="cCombo"></b></div><div class="rbox"><span class="cap">Uncharted</span><b class="px" id="cUnch"></b></div><div class="rbox"><span class="cap">Wildcards</span><b class="px" id="cWild"></b></div></div>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;padding-top:14px;position:relative"><button class="btn sm" id="cSave" hidden>Save image</button><button class="btn sm alt" id="cClose" style="grid-column:auto">Close</button></div>
+ </div>
 </section>
 
 </div>
@@ -1113,10 +1329,11 @@ function face(r, px){ const ids = String(r.look || '').split('+').filter(id => W
 const HSEC = [['jam', 'Weekend Jam', 'This weekend only'], ['run', 'Daily run', 'Best day, bonus included'], ['road', 'Open road', 'First ' + ROAD_N + ' prompts']];
 function hiRow(r){ return `<li class="lbr hi${r.me ? ' me' : ''}${r.pos === 1 ? ' top' : ''}"><span class="disp lbp">${r.pos}</span>${face(r)}<span class="lbn"><b>${esc(r.name)}${r.badge === 'creator' ? MARK : ''}${r.me ? ' <em>you</em>' : ''}</b></span><span class="disp lbs">${r.pts}</span></li>`; }
 function renderHigh(H){
+  const hn = WIDE() ? 8 : 3;   // a wide window has room for more of the table
   $('bHigh').innerHTML = HSEC.filter(([k]) => k !== 'jam' || JAM_ID != null).map(([k, t, s]) => {
-    const rows = H[k], all = LB.open[k], top = all ? rows : rows.slice(0, 3), me = rows.findIndex(r => r.me);
-    const own = !all && me >= 3 ? '<li class="lbgap" aria-hidden="true">···</li>' + hiRow(rows[me]) : '';
-    return `<section class="hs"><div class="row"><h2 class="disp">${t}</h2><span class="lab">${s}</span></div><ol class="lbl">${top.map(hiRow).join('') + own || '<li class="lab hs0">No score yet. Set the first one.</li>'}</ol>${!all && rows.length > 3 ? `<button class="lab lnk" data-hs="${k}">See all ${rows[0].total}</button>` : ''}</section>`; }).join('');
+    const rows = H[k], all = LB.open[k], top = all ? rows : rows.slice(0, hn), me = rows.findIndex(r => r.me);
+    const own = !all && me >= hn ? '<li class="lbgap" aria-hidden="true">···</li>' + hiRow(rows[me]) : '';
+    return `<section class="hs"><div class="row"><h2 class="disp">${t}</h2><span class="lab">${s}</span></div><ol class="lbl">${top.map(hiRow).join('') + own || '<li class="lab hs0">No score yet. Set the first one.</li>'}</ol>${!all && rows.length > hn ? `<button class="lab lnk" data-hs="${k}">See all ${rows[0].total}</button>` : ''}</section>`; }).join('');
   $('bHigh').querySelectorAll('[data-hs]').forEach(b => b.onclick = () => { LB.open[b.dataset.hs] = true; renderBoard(); });
 }
 function renderBoard(){
@@ -1408,7 +1625,7 @@ function renderWard(){
   $('wCount').textContent = own.length + '/' + WARD.length;
   $('wWear').textContent = wear.length ? 'Wearing · ' + wear.map(id => WARD.find(w => w.id === id).n).join(' + ') : 'Wearing nothing yet';
   $('wGrid').innerHTML = WARD.map(w => { const has = own.includes(w.id), on = wear.includes(w.id), nw = S.ward.fresh.includes(w.id);
-    return `<button class="wc ${has ? '' : 'lock'} ${on ? 'on' : ''} ${nw ? 'new' : ''}" data-w="${w.id}" ${has ? '' : 'aria-disabled="true"'}><span class="crop"><img alt="" src="${kurl(st, 'happy', [w.id])}"></span><span class="wn">${esc(w.n)}</span><span class="lab">${has ? (on ? '✓ Wearing · tap to remove' : nw ? '★ New · tap to wear' : 'Tap to wear') : '🔒 ' + esc(w.u)}</span></button>`; }).join('');
+    return `<button class="wc ${has ? '' : 'lock'} ${on ? 'on' : ''} ${nw ? 'new' : ''}" data-w="${w.id}" ${has ? '' : 'aria-disabled="true"'}><span class="crop"><img alt="" src="${kurl(st, 'happy', [w.id])}"></span><span class="wn">${esc(w.n)}</span><span class="lab">${has ? (on ? '✓ Wearing · ' + (PC() ? 'click' : 'tap') + ' to remove' : nw ? '★ New · ' + (PC() ? 'click' : 'tap') + ' to wear' : (PC() ? 'Click' : 'Tap') + ' to wear') : '🔒 ' + esc(w.u)}</span></button>`; }).join('');
   S.ward.fresh = []; checkWard(true); save();
 }
 
@@ -1431,6 +1648,10 @@ const buzz = p => {
   seq.forEach((d, i) => { if (i % 2 === 0) setTimeout(() => { const f = document.activeElement; try { el.click(); } catch (e) {} if (f && f !== document.activeElement && f.focus) try { f.focus({ preventScroll: true }); } catch (e) {} }, t); t += d; });
 };
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* desktop: WIDE = the wide layout is showing (same test as the CSS), PC = and there is a mouse and keyboard */
+const wideQ = matchMedia('(min-width:1000px) and (min-height:560px)'), finePtr = matchMedia('(hover:hover) and (pointer:fine)');
+const WIDE = () => wideQ.matches, PC = () => wideQ.matches && finePtr.matches;
+const forPC = t => PC() ? t.replace(/\bthis phone\b/gi, m => m[0] === 'T' ? 'This computer' : 'this computer').replace(/\bphone\b/g, 'device') : t;
 let toastT;
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
 
@@ -1494,6 +1715,7 @@ function renderTitle(){
   $('tBlurb').innerHTML = `<b>Today</b>7 prompts.<br>Type your own answer.<br>Rarer answer,<br>bigger score.${pend ? `<br><br><b>Waiting</b>${pend} answer${pend > 1 ? 's' : ''} to score` : ''}`;
 }
 function renderHub(){
+  renderDays();
   const rk = rankOf(S.xp), next = RANKS[rk + 1];
   $('hStreak').textContent = 'Streak · ' + pad(S.streak, 2);
   $('hRankN').textContent = pad(rk + 1, 2); $('hRank').innerHTML = esc(RANKS[rk][1]) + '<br>' + S.xp + ' xp';
@@ -1531,6 +1753,16 @@ function startRoad(){
   openPrompt(true);
 }
 const total = () => cur.mode === 'road' ? Infinity : cur.pids.length;
+/* wide windows only: the run so far, beside the TV */
+function renderLog(){
+  const road = cur.mode === 'road', n = cur.ans.length, from = road ? Math.max(0, n - 6) : 0, rows = road ? 7 : total();
+  $('pLog').innerHTML = `<p class="lab">— ${road ? 'Your road' : 'Your answers'}</p>` + Array.from({length:rows}, (_, k) => { const i = from + k, a = cur.ans[i]; return `<div class="logr${a ? '' : i === n ? ' now' : ' nil'}"><i>${i + 1}</i><span>${a ? esc(a.label) : ''}</span>${a ? `<b class="${a.tier ? '' : 'z'}" style="--c:${TIERS[a.tier].c}">${a.pending || a.u ? '…' : '+' + a.pts}</b>` : ''}</div>`; }).join('');
+}
+/* wide windows only: the last two weeks of daily runs, on the quest log */
+function renderDays(){
+  const d = Array.from({length:14}, (_, k) => { const n = TODAY - 13 + k, r = S.runs['d' + n]; return {n, s:r && r.ans.length ? r.score : null}; }), mx = Math.max(1, ...d.map(x => x.s || 0));
+  $('hDays').innerHTML = '<p class="lab">— Your last 14 days</p><div class="hdg">' + d.map(x => `<div class="${x.s == null ? 'non' : x.s === mx ? 'pk' : ''}${x.n === TODAY ? ' tod' : ''}"><b>${x.s ?? ''}</b><i style="height:${x.s == null ? 4 : Math.max(6, 62 * x.s / mx)}%"></i><span class="lab">${x.n === TODAY ? 'Today' : dateOf(x.n).toLocaleDateString([], {weekday:'short'})}</span></div>`).join('') + '</div>';
+}
 function openPrompt(withStage){
   const i = cur.ans.length, p = B[cur.pids[i % cur.pids.length]], boss = cur.mode === 'run' && i === 5;
   sawQ(p.id); if (cur.mode === 'road') save();
@@ -1539,9 +1771,10 @@ function openPrompt(withStage){
   $('pNum').textContent = cur.mode === 'road' ? pad(i + 1, 2) + (LB.high.week && i < ROAD_N ? '/' + ROAD_N : '') : pad(i + 1, 2) + '/' + pad(total(), 2);
   $('pScore').textContent = pad(cur.score); $('pCombo').textContent = 'X' + cur.combo;
   $('pProg').innerHTML = cur.mode === 'road' ? '' : cur.pids.map((_, j) => `<i style="background:${j < i ? TIERS[cur.ans[j].tier].c : j === i ? 'var(--terra)' : 'transparent'}"></i>`).join('');
+  renderLog();
   $('pCat').textContent = '— ' + p.c + ' · Lv ' + p.l; $('pTag').textContent = boss ? 'Boss prompt' : '';
   if (SUPA) crowdPull([p.id]);
-  $('pText').textContent = p.t; $('pText').style.fontSize = p.t.length > 60 ? 'clamp(20px,6.2vw,28px)' : p.t.length > 44 ? 'clamp(22px,7vw,30px)' : 'clamp(24px,8vw,34px)'; const ch = $('pCh'); if (ch) ch.textContent = 'CH ' + String(cur.ans.length + 1).padStart(2, '0'); tvGlitch(true); $('pHint').textContent = p.h || 'Any fair answer counts';
+  $('pText').textContent = p.t; $('pText').dataset.len = p.t.length > 60 ? 2 : p.t.length > 44 ? 1 : 0; $('sTap').textContent = PC() ? 'Press Enter or click to start' : 'Tap to start'; $('pText').style.fontSize = p.t.length > 60 ? 'clamp(20px,6.2vw,28px)' : p.t.length > 44 ? 'clamp(22px,7vw,30px)' : 'clamp(24px,8vw,34px)'; const ch = $('pCh'); if (ch) ch.textContent = 'CH ' + String(cur.ans.length + 1).padStart(2, '0'); tvGlitch(true); $('pHint').textContent = p.h || 'Any fair answer counts';
   $('pBoss').textContent = boss ? 'x3 points' : cur.mode === 'bonus' ? 'Half points' : '';
   $('pLives').textContent = cur.mode === 'road' ? '♥'.repeat(cur.lives) + '♡'.repeat(3 - cur.lives) : '';
   $('ans').value = ''; $('pNote').textContent = ''; $('pMean').hidden = true; $('pLock').disabled = true; $('pLock').textContent = 'Lock in'; busy = false;
@@ -1861,8 +2094,8 @@ function settle(sc, ms){
 const seen = {};
 /* shrink a long word until it fits on one line, so it never splits in the middle */
 function fitWord(el){
-  el.style.fontSize = ''; el.style.overflowWrap = 'normal';
-  let s = parseFloat(getComputedStyle(el).fontSize); while (el.scrollWidth > el.clientWidth && s > 20) el.style.fontSize = (s -= 2) + 'px';
+  el.style.fontSize = ''; el.style.removeProperty('--fit'); el.style.overflowWrap = 'normal';
+  let s = parseFloat(getComputedStyle(el).fontSize); while (el.scrollWidth > el.clientWidth && s > 20) { el.style.fontSize = (s -= 2) + 'px'; el.style.setProperty('--fit', s + 'px'); }
   el.style.overflowWrap = '';
 }
 function showReveal(p, a, hit, src, prevCombo, boss, newTape){
@@ -1876,6 +2109,7 @@ function showReveal(p, a, hit, src, prevCombo, boss, newTape){
   $('rModeL').textContent = cur.mode === 'road' ? 'Open road' : cur.mode === 'bonus' ? 'Bonus' : 'Prompt';
   $('rNum').textContent = cur.mode === 'road' ? pad(cur.ans.length, 2) + ' · ' + '♥'.repeat(Math.max(0, cur.lives)) : pad(cur.ans.length, 2) + '/' + pad(total(), 2);
   $('rScore').textContent = pad(cur.score); $('rCombo').textContent = 'X' + cur.combo;
+  $('rQ').textContent = p.t;
   const stamp = $('rStamp');
   stamp.textContent = a.pending ? 'Saved' : a.timeout ? '⏱ Time\'s up' : a.tier === 0 ? '✕ No dice ✕' : a.tier === 1 && hit.unchecked ? 'Checking' : band ? (band.id >= 5 ? '★ ' + band.n + ' ★' : band.n) : TIERS[a.tier].n;
   if (band && !a.pending && !a.timeout) stamp.innerHTML = esc(band.n) + '<span class="pips" aria-label="' + (chipIx(band) + 1) + ' of 4">' + '<i></i>'.repeat(chipIx(band) + 1) + '</span>';
@@ -1980,7 +2214,33 @@ $('rNext').addEventListener('click', () => {
   if (cur.ans.length >= total()) return endRun();
   openPrompt(false);
 });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && $('reveal').classList.contains('on')) { e.preventDefault(); $('rNext').click(); } });
+/* keyboard: Enter moves the game on, Esc goes back, and typing always lands in the answer box */
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const on = id => $(id).classList.contains('on'), f = document.activeElement, ctl = f && f !== document.body && f.matches('button,a,input,textarea') && f.offsetParent !== null, enter = e.key === 'Enter';
+  const press = id => { e.preventDefault(); $(id).click(); };
+  if (!PC()) { if (enter && on('reveal')) press('rNext'); return; }
+  if (e.repeat) { if (enter && !(f && f.matches('textarea'))) e.preventDefault(); return; }   // holding Enter must not skip screens
+  if ($('splash')) { if (enter || e.key === 'Escape') press('splash'); return; }
+  if ($('hook') && !$('hook').hidden) { if (enter || e.key === 'Escape') press('hook'); return; }
+  if (on('sheet')) {
+    if (e.key === 'Escape') { const b = $('shHome') || $('shOk'); if (b) press(b.id); else closeSheet(); }
+    else if (enter && !(ctl && $('sheet').contains(f)) && $('shOk')) press('shOk');
+    return;
+  }
+  if (on('play')) {
+    if (!$('stage').hidden) { if (enter || e.key === ' ') press('stage'); else if (e.key.length === 1) $('stage').click(); return; }
+    if (!$('pMean').hidden && (e.key === 'Escape' || (enter && f === $('ans')))) return press(enter ? 'pYes' : 'pNo');
+    if (e.key.length === 1 && e.key !== ' ' && f !== $('ans')) $('ans').focus();
+    return;
+  }
+  if (on('jam')) { if (!$('jGo').hidden) { if (enter && !ctl) press('jGo'); } else if (e.key.length === 1 && e.key !== ' ' && f !== $('jAns')) $('jAns').focus(); return; }
+  if (enter && on('reveal') && !(ctl && $('reveal').contains(f))) return press('rNext');
+  if (enter && on('title') && !(ctl && $('title').contains(f))) return press('tStart');
+  if (e.key === 'Escape') { const back = {hub:'hBack', tapes:'kBack', ward:'wBack', board:'bBack', recap:'cClose', tally:'yHome'}[document.querySelector('.scr.on').id]; if (back) press(back); }
+});
+wideQ.addEventListener('change', () => { if ($('board').classList.contains('on')) renderBoard(); });
+let fitT; addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(() => { if ($('reveal').classList.contains('on')) fitWord($('rWord')); }, 120); });
 
 /* ---------- end of run ---------- */
 function endRun(){
@@ -2016,6 +2276,7 @@ function showTally(){
     `<div class="row" style="padding-top:10px;border:0"><span class="disp" style="font-size:28px">Total</span><span class="disp" style="font-size:42px;background:var(--foil);padding:4px 8px 0;border-radius:8px">${pad(r.score)}</span></div><p class="lab" style="margin-top:6px">Best ever ${pad(S.best)}</p><p class="lab vteaser">◐ Your answers settle overnight · see the verdict tomorrow</p>`;
   const nt = S.tapes.filter(tp => tp.d === TODAY);
   $('yTapes').innerHTML = nt.length ? `<div style="display:flex;gap:12px;align-items:center">${tapeSvg(nt[nt.length - 1].w, B[nt[nt.length - 1].pid].t, nt[nt.length - 1].tier, false, 110)}<div><p class="lab"><span style="background:var(--foil);padding:2px 8px;border-radius:10px">${nt.length} new tape${nt.length > 1 ? 's' : ''} today</span></p><p class="disp" style="font-size:20px;margin-top:4px">${esc(nt.slice(-3).map(x => x.w).join(' · '))}${nt.length > 3 ? ' +' + (nt.length - 3) : ''}</p></div></div>` : '<p class="lab">No new tapes today. Back road or Uncharted answers become tapes.</p>';
+  $('yAns').innerHTML = r.ans.map((a, i) => `<div class="yar"><span><b>${esc(a.label)}</b><small>${esc((B[r.pids[i]] || {}).t || '')}</small></span><em class="${a.tier ? '' : 'z'}" style="--c:${TIERS[a.tier].c}">${a.pending || a.u ? '…' : '+' + a.pts}</em></div>`).join('');
   const tom = B[daySet(TODAY + 1)[0]];
   $('yTNo').textContent = 'No.' + (TODAY + 1); $('yTom').textContent = tom.t;
   const tick = () => { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) - n; const h = Math.floor(m / 36e5), mi = Math.floor(m % 36e5 / 6e4), s = Math.floor(m % 6e4 / 1e3); $('yCount2').textContent = [h, mi, s].map(x => String(x).padStart(2, '0')).join(':'); };
@@ -2041,7 +2302,7 @@ const shareText = r => `REWIRE No.${TODAY}${S.test ? ' (test run)' : ''} · ${pa
 $('yShare').addEventListener('click', async () => {
   const r = runToday(); if (!r) return;
   const txt = shareText(r);
-  if (navigator.share) { try { await navigator.share({text:txt}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  if (navigator.share && !PC()) { try { await navigator.share({text:txt}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(txt); toast('Copied · paste it to a friend'); }
   catch (e) { sheet(`<p class="lab">Copy this</p><textarea readonly style="width:100%;height:130px;margin-top:8px;font:14px var(--M);padding:10px;border:1.5px solid var(--ink);border-radius:12px;background:#fff8">${esc(txt)}</textarea><button class="btn sm alt" id="shOk" style="margin-top:12px">Done</button>`); $('shOk').onclick = closeSheet; }
 });
@@ -2266,7 +2527,7 @@ function renderTapes(){
 $('kChips').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { kFilter = +b.dataset.f; renderTapes(); } });
 
 /* ---------- sheets ---------- */
-function sheet(html){ $('sheetIn').innerHTML = html; $('sheet').classList.add('on'); }
+function sheet(html){ $('sheetIn').innerHTML = forPC(html); $('sheet').classList.add('on'); }
 function closeSheet(){ $('sheet').classList.remove('on'); }
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
 function rankUp(i){
@@ -2285,7 +2546,7 @@ function settings(){
   ${mine0() && (S.test || (runToday() || {ans:[]}).ans.length) ? `<div class="card" style="margin-top:12px"><p class="lab"><b>Only you see this</b>${S.test ? 'You’re on a test run. Nothing counts until you go back.' : 'Play today’s run again as a test. Your real score, streak and board place stay as they are.'}</p><button class="btn sm" id="stR" style="margin-top:10px">↻ Reset today’s run</button>${S.test ? '<button class="lab lnk" id="stB" style="display:block;margin:10px auto 0;min-height:44px">Back to my real run</button>' : ''}</div>` : ''}
   <label class="row" style="margin-top:14px;min-height:44px"><span>Sound effects</span><input type="checkbox" id="setSound" ${S.sound ? 'checked' : ''} style="width:22px;height:22px"></label>
   <label class="row" style="min-height:44px"><span>Background music during runs</span><input type="checkbox" id="setMusic" ${S.music ? 'checked' : ''} style="width:22px;height:22px"></label>
-  <label class="row" style="min-height:44px"><span>Haptics (iPhone and Android)</span><input type="checkbox" id="setHap" ${S.haptic !== false ? 'checked' : ''} style="width:22px;height:22px"></label>
+  <label class="row" style="min-height:44px"${PC() ? ' hidden' : ''}><span>Haptics (iPhone and Android)</span><input type="checkbox" id="setHap" ${S.haptic !== false ? 'checked' : ''} style="width:22px;height:22px"></label>
   <label class="row" style="min-height:44px"><span>Relaxed mode · no timer</span><input type="checkbox" id="setRelax" ${S.relaxed ? 'checked' : ''} style="width:22px;height:22px"></label>
   ${CALL_ON ? `<label class="row" style="min-height:44px"><span>Call your rarity before each reveal</span><input type="checkbox" id="setCall" ${S.call !== false ? 'checked' : ''} style="width:22px;height:22px"></label>` : ''}
   <label class="row" style="min-height:44px"><span>Kitsu's chatter</span><input type="checkbox" id="setChat" ${S.chat ? 'checked' : ''} style="width:22px;height:22px"></label>
@@ -2341,7 +2602,7 @@ $('bHi').addEventListener('click', () => { LB.view = 'high'; renderBoard(); });
 $('bTot').addEventListener('click', () => { LB.view = 'total'; renderBoard(); });
 $('bWeek').addEventListener('click', () => { LB.tab = 'week'; openBoard(LB.back); });
 $('bAll').addEventListener('click', () => { LB.tab = 'all'; openBoard(LB.back); });
-$('bInv').addEventListener('click', async () => { const pl = place(topRows()), txt = `${pl && pl.r.pts ? 'I’m ' + ord(pl.r.pos) + ' on the Rewire board this week with ' + (LB.high.week ? 'a best run of ' + pl.r.pts : pl.r.pts + ' points') + '. Beat me:' : 'Seven prompts a day. Say what nobody else would. Join the board:'}\n${location.href.split('#')[0].split('?')[0]}`; if (navigator.share) { try { await navigator.share({text:txt}); return; } catch (e) { if (e && e.name === 'AbortError') return; } } try { await navigator.clipboard.writeText(txt); toast('Copied · paste it to a friend'); } catch (e) { toast('Couldn’t copy the link'); } });
+$('bInv').addEventListener('click', async () => { const pl = place(topRows()), txt = `${pl && pl.r.pts ? 'I’m ' + ord(pl.r.pos) + ' on the Rewire board this week with ' + (LB.high.week ? 'a best run of ' + pl.r.pts : pl.r.pts + ' points') + '. Beat me:' : 'Seven prompts a day. Say what nobody else would. Join the board:'}\n${location.href.split('#')[0].split('?')[0]}`; if (navigator.share && !PC()) { try { await navigator.share({text:txt}); return; } catch (e) { if (e && e.name === 'AbortError') return; } } try { await navigator.clipboard.writeText(txt); toast('Copied · paste it to a friend'); } catch (e) { toast('Couldn’t copy the link'); } });
 $('tSet').addEventListener('click', settings);
 $('pQuit').addEventListener('click', () => { stopTimer(); if (cur && cur.mode === 'road') { endRoad(); return; } renderTitle(); show('title'); });
 
