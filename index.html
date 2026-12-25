@@ -433,14 +433,16 @@ body:has(#splash) #fT .bub{opacity:0}#fT .bub{transition:opacity .3s}
 
 /* ---------- desktop: the same game laid out for a wide window. Everything here sits behind the size check, so phones and small tablets are untouched ---------- */
 .dcol{display:contents}
+.wo{display:none}   /* extras that only a wide window has room for */
 @media (min-width:1000px) and (min-height:560px){
 body{background:var(--paper)}
 #app{max-width:none;box-shadow:none}
-.scr{--g:clamp(32px,4vw,64px);padding:clamp(18px,3vh,34px) max(48px,calc(50% - 600px)) clamp(18px,3vh,30px)}
+.scr{--g:clamp(32px,4vw,64px);padding:clamp(18px,3vh,34px) max(48px,calc(50% - 660px)) clamp(18px,3vh,30px)}
 .scr.on{display:grid;align-content:start;column-gap:var(--g)}
 .dcol{display:flex;flex-direction:column}
+.wo{display:block}
 .lab{font-size:12px}
-.cross{display:none}
+.cross{display:none}#title .cross{display:block}
 /* sheets become dialogs in the middle of the window */
 .sheet,.sheet:has(.nmI){place-items:center;padding:24px}
 .sheet>div,.sheet:has(.nmI)>div{max-width:520px;max-height:calc(100dvh - 48px);border:1.5px solid var(--ink);border-radius:22px;padding:26px 28px 28px;box-shadow:0 30px 70px -20px rgba(43,39,36,.6);animation:dlg .2s ease-out}
@@ -477,6 +479,10 @@ body{background:var(--paper)}
 #pText{font-size:clamp(34px,min(4.3vw,7.4vh),62px)!important;line-height:.98;text-wrap:balance}
 #pText[data-len="1"]{font-size:clamp(30px,min(3.8vw,6.6vh),54px)!important}#pText[data-len="2"]{font-size:clamp(28px,min(3.3vw,5.8vh),46px)!important}
 #play>.deep>.row{padding-right:0!important}#play>.deep .lab{font-size:13px}
+#pLog{position:absolute;top:0;right:calc(-1*var(--side) - 28px);width:var(--side);color:var(--ink)}#play.dark #pLog{color:var(--paper)}
+.logr{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:6px;align-items:center;height:clamp(18px,3.9vh,34px);border-bottom:1.5px solid currentColor;font:600 15px/1 var(--T)}
+.logr i{font:500 12px var(--M);opacity:.6}.logr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25}.logr b{font:500 12px var(--M);color:var(--ink);background:var(--c);border:1px solid var(--ink);border-radius:6px;padding:2px 6px}
+.logr.nil{border-bottom-style:dashed;opacity:.45}.logr.now{border-bottom-color:var(--terra);opacity:1}
 #fP{right:calc(-1*var(--side) - 28px);bottom:0;width:var(--side)}
 #fP img{width:264px;height:264px}
 #fP .bub{top:auto;bottom:calc(100% - 84px);right:auto;left:50%;translate:-50% 0;font-size:16px;max-width:240px}#fP .bub:after{right:calc(50% - 6px);top:auto;bottom:-9px;transform:rotate(45deg)}
@@ -494,14 +500,15 @@ body{background:var(--paper)}
 /* reveal: your answer on the left, what it was worth on the right */
 #reveal{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
 #reveal>.row{grid-column:1/-1}#reveal>.row .px{font-size:22px!important}
-#reveal .rvL{grid-area:2/1/4/2;justify-content:center;padding:0 0 clamp(150px,24vh,230px)}
+#reveal .rvL{grid-area:2/1/4/2;justify-content:center;padding:0 0 clamp(110px,23vh,240px)}
 #reveal .rvR{grid-area:2/2/3/3;justify-content:center;padding:18px 0}
-#rWord{font-size:clamp(64px,8.6vw,124px)!important;line-height:.92}
+#rWord{font-size:clamp(64px,min(8.6vw,14.5vh),124px)!important;line-height:.92}
 #rWord[style*="font-size"]{font-size:var(--fit)!important}
+#rQ{font:600 19px/1.35 var(--T);opacity:.8}#reveal.climb #rQ{opacity:.8}
 #rStamp{font-size:26px;padding:10px 18px}.rtick{font-size:32px}
 #reveal #rPts{font-size:56px!important}#reveal .rvL .row{margin-top:20px!important}#rSub{font-size:13px;max-width:380px}
-#fR{right:auto;top:auto;left:max(48px,calc(50% - 600px));bottom:clamp(18px,3vh,30px);flex-direction:row}
-#fR img{width:clamp(132px,21vh,220px);height:clamp(132px,21vh,220px)}
+#fR{right:auto;top:auto;left:max(48px,calc(50% - 660px));bottom:clamp(18px,3vh,30px);flex-direction:row}
+#fR img{width:clamp(176px,33vh,352px);height:clamp(176px,33vh,352px)}
 #fR .bub{left:calc(100% + 4px);right:auto;top:30%;font-size:17px;max-width:280px}#fR .bub:after{right:auto;left:-9px;transform:rotate(135deg)}
 #reveal .ladder{margin-top:0;padding:18px 20px}#rOdds{font-size:32px}#reveal.settled .ladder{margin-top:0;padding:14px 18px}#reveal.settled #rOdds{font-size:26px}
 .rungs.chips i span,.rungs.chips i.on span,#reveal.settled .rungs.chips i span,#reveal.settled .rungs.chips i.on span{font-size:12px}
@@ -511,22 +518,31 @@ body{background:var(--paper)}
 .burst{left:28%;top:42%}.burst i{width:13px;height:13px}
 
 /* tally */
-#tally{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;align-content:center}
-#tally #yHead{margin-top:0!important;font-size:min(10vw,17vh,150px)!important}
-#fY{right:auto;left:calc(50% - var(--g)/2 - 150px);top:clamp(18px,3vh,34px)}#fY{position:absolute}
-#tally .tyL{position:relative}#tally .tyL .lab{font-size:13px}
+#tally{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start}
+#tally .tyL{grid-area:1/1/2/2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0 24px;align-items:stretch}
+#tally .tyR{grid-area:1/2/3/3}
+#tally #yHead{grid-column:1/-1;margin:0!important;font-size:min(8.4vw,16vh,122px)!important}#yHead br{display:none}#yHead .hl{margin:0 0 0 .16em}
+#tally .tyL>.lab{grid-column:1/-1;font-size:13px;margin-top:16px!important}#tally .tyL .lab{font-size:12px}
+#yCard,#yAns{margin-top:16px!important}
+#yAns{background:var(--paper)}.yar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:clamp(6px,1.15vh,14px) 0;border-bottom:1.5px dashed var(--ink)}.yar:last-child{border:0}
+.yar b,.yar small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.yar b{font:600 16px/1.25 var(--T)}.yar small{font:500 12.5px/1.3 var(--T);opacity:.7}
+.logr b.z,.yar em.z{color:var(--paper)}
+.yar em{font:500 13px var(--M);background:var(--c);border:1.5px solid var(--ink);border-radius:7px;padding:3px 8px}
+#fY{grid-area:2/1/3/2;position:relative;right:auto;top:auto;align-self:end;justify-self:start;margin-left:8px}
+#fY img{width:clamp(88px,16vh,140px);height:clamp(88px,16vh,140px)}
+#fY .bub{left:calc(100% + 6px);right:auto;top:32%;font-size:17px;max-width:320px}#fY .bub:after{right:auto;left:-9px;transform:rotate(135deg)}
 #tally .tyR>*:first-child:not([hidden]),#tally .tyR>[hidden]+*{margin-top:0!important}
 #tally .tyR>div:last-of-type{margin-top:0!important;padding-top:12px!important}
-#tally .tyE{display:flex;gap:28px;justify-content:center;margin-top:14px}#tally .tyE button{margin:0!important}
 
 /* leaderboard */
-#board{grid-template-columns:320px minmax(0,1fr);grid-template-rows:auto auto auto 1fr}
+#board{grid-template-columns:340px minmax(0,1fr);grid-template-rows:auto auto auto 1fr}
 #board>.row{grid-column:1/-1;margin-bottom:22px}
 #board .bdA{grid-area:2/1/3/2}#board .bdB{grid-area:3/1/4/2}#board .bdT{grid-area:2/2/5/3}
 #board .bdA .disp{margin-top:0!important;font-size:62px!important}
 #bHigh{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px 36px}#bHigh .hs,#bHigh .hs+.hs{margin-top:0}
 #bUpd{padding-top:14px!important;margin-top:0!important;text-align:left!important}
 #board #bList{margin-top:0}
+#board .lbr{min-height:clamp(52px,8.2vh,76px)}#board .lbn b{font-size:19px}#board .lbs{font-size:30px}#board .lbp{font-size:25px}
 
 /* mixtapes */
 #tapes>.row,#ward>.row,#hub>.row{margin-bottom:22px}
@@ -541,9 +557,16 @@ body{background:var(--paper)}
 
 /* quest log */
 #hub{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}#hub>.row{grid-column:1/-1}
-#hub .hbL .top{margin-top:0!important}#hub .hbL .top>.disp{font-size:min(7vw,96px)!important}#hub #hQuests{margin-top:24px!important}
+#hub .hbL .top{margin-top:0!important}#hub .hbL .top>.disp{font-size:min(5.4vw,74px)!important;align-self:center}#hub .top>.disp br{display:none}#hub .top .hl{margin:0 0 0 .16em}#hub #hQuests{margin-top:24px!important}
 #hub .hbR>.deep{margin-top:0!important}#hub #hWeek{font-size:36px!important}
 #hub #hStart{margin-top:14px!important;padding:16px}
+
+#hub{grid-template-rows:auto auto minmax(170px,1fr)}
+#hDays{grid-column:1/-1;margin-top:24px;border-top:1.5px solid var(--ink);padding-top:14px;display:flex;flex-direction:column;max-height:340px}
+.hdg{flex:1;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:10px;margin-top:8px}
+.hdg div{display:flex;flex-direction:column;justify-content:flex-end;text-align:center}
+.hdg b{font:400 18px var(--D)}.hdg i{display:block;border:1.5px solid var(--ink);border-radius:8px 8px 0 0;background:var(--teal);margin:4px 0 6px}
+.hdg .non i{border-style:dashed;background:none;opacity:.5}.hdg .pk i{background:var(--mus)}.hdg .tod i{background:var(--terra)}
 
 /* weekend jam */
 #jam>.row .px{font-size:22px!important}#jam .fuse b{height:12px;border-radius:6px}
@@ -569,7 +592,7 @@ body{background:var(--paper)}
 @media (min-width:1000px) and (min-height:560px) and (max-height:760px){
 .sp-bar{display:none}
 #play .tv .ant{display:none}#play .tv{margin-top:12px}#play>.deep{padding:12px 16px}
-#play{--side:220px}#fP img{width:220px;height:220px}#ans{font-size:36px;padding:12px 18px}#play #pLock{font-size:22px;padding:12px}
+#play{--side:220px}#fP img{width:220px;height:220px}#fY{display:none}.logr{font-size:13px}.logr b{padding:0 5px}#pLog .lab{font-size:11px}#ans{font-size:36px;padding:12px 18px}#play #pLock{font-size:22px;padding:12px}
 #play>form{margin-top:12px!important}
 .wHero .crop{width:300px;height:280px}.wHero .crop img{width:440px;height:440px;margin:-160px 0 0 -60px}
 #tally .deep,#tally .card{padding:12px 16px}#tally .ypl{margin:4px 0 8px}
@@ -577,8 +600,8 @@ body{background:var(--paper)}
 #title #tStart{padding:15px}#title .menu3 button{min-height:56px}
 }
 @media (min-width:1000px) and (min-height:560px) and (max-height:880px){.sp-ring{width:190px;height:190px}#spImg{width:176px;height:176px}}
-@media (min-width:1000px) and (min-height:760px){#title #fT{--k:5px}}
-@media (min-width:1300px) and (min-height:860px){#title #fT{--k:6px}}
+@media (min-width:1000px) and (min-height:760px){#title #fT{--k:6px}}
+@media (min-width:1300px) and (min-height:860px){#title #fT{--k:7px}}
 /* big monitors: scale the whole thing up rather than leaving it small in the middle */
 @media (min-width:1800px) and (min-height:900px){.scr{zoom:1.2;min-height:calc(100dvh/1.2)}.sheet>div{zoom:1.15;max-height:calc((100dvh - 48px)/1.15)!important}}
 @media (min-width:2400px) and (min-height:1200px){.scr{zoom:1.5;min-height:calc(100dvh/1.5)}.sheet>div{zoom:1.35;max-height:calc((100dvh - 48px)/1.35)!important}}
@@ -634,6 +657,7 @@ button.lab:hover{text-decoration:underline;text-decoration-thickness:2px;text-un
 
  <button class="btn" id="hStart" style="margin-top:auto;padding-top:14px">▶︎ Start run</button>
  </div>
+ <div class="wo" id="hDays"></div>
 </section>
 
 <section class="scr" id="play">
@@ -646,6 +670,7 @@ button.lab:hover{text-decoration:underline;text-decoration-thickness:2px;text-un
    <div class="crt"><p class="disp" id="pText" style="font-size:clamp(24px,8vw,34px);color:var(--ink)"></p><span class="roll" aria-hidden="true"></span></div>
    <div class="tvbar" aria-hidden="true"><span class="led"></span><span class="tvch" id="pCh">CH 01</span><span class="grill"><i></i><i></i><i></i><i></i></span><span class="knob"></span><span class="knob k2"></span></div></div>
   <div class="row" style="margin-top:10px;padding-right:84px"><span class="lab" id="pHint"></span><span class="lab" id="pBoss" style="color:var(--mus)"></span></div>
+  <div class="wo" id="pLog"></div>
   <div class="flit" id="fP"><div class="bub" hidden></div><img alt="" width="88" height="88"></div>
  </div>
  <form id="pForm" style="margin-top:44px" autocomplete="off">
@@ -665,6 +690,7 @@ button.lab:hover{text-decoration:underline;text-decoration-thickness:2px;text-un
  <div class="burst" id="rBurst"></div>
  <div class="flit" id="fR" data-keep="5000"><div class="bub" hidden></div><img alt="" width="88" height="88"></div>
  <div class="dcol rvL">
+ <p class="wo" id="rQ"></p>
  <div style="margin-top:26px;position:relative"><span class="stamp" id="rStamp">★ BACK ROAD ★</span><span class="rtick" id="rTick" hidden></span></div>
  <p class="disp" id="rWord"></p>
  <div class="row" style="margin-top:10px;align-items:flex-end"><p class="lab" id="rSub"></p><p class="px" id="rPts" style="font-size:26px;white-space:nowrap"></p></div>
@@ -695,6 +721,7 @@ button.lab:hover{text-decoration:underline;text-decoration-thickness:2px;text-un
  <p class="disp" id="yHead" style="font-size:clamp(64px,22vw,90px);margin-top:30px">RUN<br><span class="hl" style="background:var(--apri)">CLEAR</span></p>
  <div class="lab" style="display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px"><div><b>Run</b><span id="yNo"></span></div><div><b>Time</b><span id="yTime"></span></div><div><b>Prompts</b><span id="yCount"></span></div></div>
  <div class="card lines" style="margin-top:14px" id="yCard"></div>
+ <div class="card wo" id="yAns"></div>
  </div>
  <div class="dcol tyR">
  <div class="deep" id="yPlace" hidden style="margin-top:12px"></div>
@@ -1688,6 +1715,7 @@ function renderTitle(){
   $('tBlurb').innerHTML = `<b>Today</b>7 prompts.<br>Type your own answer.<br>Rarer answer,<br>bigger score.${pend ? `<br><br><b>Waiting</b>${pend} answer${pend > 1 ? 's' : ''} to score` : ''}`;
 }
 function renderHub(){
+  renderDays();
   const rk = rankOf(S.xp), next = RANKS[rk + 1];
   $('hStreak').textContent = 'Streak · ' + pad(S.streak, 2);
   $('hRankN').textContent = pad(rk + 1, 2); $('hRank').innerHTML = esc(RANKS[rk][1]) + '<br>' + S.xp + ' xp';
@@ -1725,6 +1753,16 @@ function startRoad(){
   openPrompt(true);
 }
 const total = () => cur.mode === 'road' ? Infinity : cur.pids.length;
+/* wide windows only: the run so far, beside the TV */
+function renderLog(){
+  const road = cur.mode === 'road', n = cur.ans.length, from = road ? Math.max(0, n - 6) : 0, rows = road ? 7 : total();
+  $('pLog').innerHTML = `<p class="lab">— ${road ? 'Your road' : 'Your answers'}</p>` + Array.from({length:rows}, (_, k) => { const i = from + k, a = cur.ans[i]; return `<div class="logr${a ? '' : i === n ? ' now' : ' nil'}"><i>${i + 1}</i><span>${a ? esc(a.label) : ''}</span>${a ? `<b class="${a.tier ? '' : 'z'}" style="--c:${TIERS[a.tier].c}">${a.pending || a.u ? '…' : '+' + a.pts}</b>` : ''}</div>`; }).join('');
+}
+/* wide windows only: the last two weeks of daily runs, on the quest log */
+function renderDays(){
+  const d = Array.from({length:14}, (_, k) => { const n = TODAY - 13 + k, r = S.runs['d' + n]; return {n, s:r && r.ans.length ? r.score : null}; }), mx = Math.max(1, ...d.map(x => x.s || 0));
+  $('hDays').innerHTML = '<p class="lab">— Your last 14 days</p><div class="hdg">' + d.map(x => `<div class="${x.s == null ? 'non' : x.s === mx ? 'pk' : ''}${x.n === TODAY ? ' tod' : ''}"><b>${x.s ?? ''}</b><i style="height:${x.s == null ? 4 : Math.max(6, 62 * x.s / mx)}%"></i><span class="lab">${x.n === TODAY ? 'Today' : dateOf(x.n).toLocaleDateString([], {weekday:'short'})}</span></div>`).join('') + '</div>';
+}
 function openPrompt(withStage){
   const i = cur.ans.length, p = B[cur.pids[i % cur.pids.length]], boss = cur.mode === 'run' && i === 5;
   sawQ(p.id); if (cur.mode === 'road') save();
@@ -1733,6 +1771,7 @@ function openPrompt(withStage){
   $('pNum').textContent = cur.mode === 'road' ? pad(i + 1, 2) + (LB.high.week && i < ROAD_N ? '/' + ROAD_N : '') : pad(i + 1, 2) + '/' + pad(total(), 2);
   $('pScore').textContent = pad(cur.score); $('pCombo').textContent = 'X' + cur.combo;
   $('pProg').innerHTML = cur.mode === 'road' ? '' : cur.pids.map((_, j) => `<i style="background:${j < i ? TIERS[cur.ans[j].tier].c : j === i ? 'var(--terra)' : 'transparent'}"></i>`).join('');
+  renderLog();
   $('pCat').textContent = '— ' + p.c + ' · Lv ' + p.l; $('pTag').textContent = boss ? 'Boss prompt' : '';
   if (SUPA) crowdPull([p.id]);
   $('pText').textContent = p.t; $('pText').dataset.len = p.t.length > 60 ? 2 : p.t.length > 44 ? 1 : 0; $('sTap').textContent = PC() ? 'Press Enter or click to start' : 'Tap to start'; $('pText').style.fontSize = p.t.length > 60 ? 'clamp(20px,6.2vw,28px)' : p.t.length > 44 ? 'clamp(22px,7vw,30px)' : 'clamp(24px,8vw,34px)'; const ch = $('pCh'); if (ch) ch.textContent = 'CH ' + String(cur.ans.length + 1).padStart(2, '0'); tvGlitch(true); $('pHint').textContent = p.h || 'Any fair answer counts';
@@ -2070,6 +2109,7 @@ function showReveal(p, a, hit, src, prevCombo, boss, newTape){
   $('rModeL').textContent = cur.mode === 'road' ? 'Open road' : cur.mode === 'bonus' ? 'Bonus' : 'Prompt';
   $('rNum').textContent = cur.mode === 'road' ? pad(cur.ans.length, 2) + ' · ' + '♥'.repeat(Math.max(0, cur.lives)) : pad(cur.ans.length, 2) + '/' + pad(total(), 2);
   $('rScore').textContent = pad(cur.score); $('rCombo').textContent = 'X' + cur.combo;
+  $('rQ').textContent = p.t;
   const stamp = $('rStamp');
   stamp.textContent = a.pending ? 'Saved' : a.timeout ? '⏱ Time\'s up' : a.tier === 0 ? '✕ No dice ✕' : a.tier === 1 && hit.unchecked ? 'Checking' : band ? (band.id >= 5 ? '★ ' + band.n + ' ★' : band.n) : TIERS[a.tier].n;
   if (band && !a.pending && !a.timeout) stamp.innerHTML = esc(band.n) + '<span class="pips" aria-label="' + (chipIx(band) + 1) + ' of 4">' + '<i></i>'.repeat(chipIx(band) + 1) + '</span>';
@@ -2236,6 +2276,7 @@ function showTally(){
     `<div class="row" style="padding-top:10px;border:0"><span class="disp" style="font-size:28px">Total</span><span class="disp" style="font-size:42px;background:var(--foil);padding:4px 8px 0;border-radius:8px">${pad(r.score)}</span></div><p class="lab" style="margin-top:6px">Best ever ${pad(S.best)}</p><p class="lab vteaser">◐ Your answers settle overnight · see the verdict tomorrow</p>`;
   const nt = S.tapes.filter(tp => tp.d === TODAY);
   $('yTapes').innerHTML = nt.length ? `<div style="display:flex;gap:12px;align-items:center">${tapeSvg(nt[nt.length - 1].w, B[nt[nt.length - 1].pid].t, nt[nt.length - 1].tier, false, 110)}<div><p class="lab"><span style="background:var(--foil);padding:2px 8px;border-radius:10px">${nt.length} new tape${nt.length > 1 ? 's' : ''} today</span></p><p class="disp" style="font-size:20px;margin-top:4px">${esc(nt.slice(-3).map(x => x.w).join(' · '))}${nt.length > 3 ? ' +' + (nt.length - 3) : ''}</p></div></div>` : '<p class="lab">No new tapes today. Back road or Uncharted answers become tapes.</p>';
+  $('yAns').innerHTML = r.ans.map((a, i) => `<div class="yar"><span><b>${esc(a.label)}</b><small>${esc((B[r.pids[i]] || {}).t || '')}</small></span><em class="${a.tier ? '' : 'z'}" style="--c:${TIERS[a.tier].c}">${a.pending || a.u ? '…' : '+' + a.pts}</em></div>`).join('');
   const tom = B[daySet(TODAY + 1)[0]];
   $('yTNo').textContent = 'No.' + (TODAY + 1); $('yTom').textContent = tom.t;
   const tick = () => { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) - n; const h = Math.floor(m / 36e5), mi = Math.floor(m % 36e5 / 6e4), s = Math.floor(m % 6e4 / 1e3); $('yCount2').textContent = [h, mi, s].map(x => String(x).padStart(2, '0')).join(':'); };
