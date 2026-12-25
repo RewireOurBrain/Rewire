@@ -1073,7 +1073,8 @@ async function lbPull(which = 'week', force){
   const from = which === 'week' ? wkFrom() : 0;
   const [rows, tops] = await Promise.all([rpc('rw_board', {p_dev:devId(), p_from:from, p_today:TODAY}), rpc('rw_tops', {p_dev:devId(), p_from:from, p_jam:JAM_ID}).catch(e => { if (e.status >= 400 && e.status < 500) return null; throw e; })]);
   LB.high[which] = tops && {run:tops.filter(r => r.kind === 'run'), road:tops.filter(r => r.kind === 'road'), jam:tops.filter(r => r.kind === 'jam')};
-  LB[which] = rows || []; const own = LB[which].find(r => r.me); if (own && S.me && !!S.me.c !== (own.badge === 'creator')) { S.me.c = own.badge === 'creator'; keepLocal(); } LB.on = true; LB.t = Date.now(); return LB[which];
+  LB[which] = rows || []; const own = LB[which].find(r => r.me); if (own && S.me && !!S.me.c !== (own.badge === 'creator')) { S.me.c = own.badge === 'creator'; keepLocal(); } if (own && S.me && own.name && own.name !== S.me.name) { S.me.name = own.name; keepLocal(); }   // renamed from our side
+  LB.on = true; LB.t = Date.now(); return LB[which];
 }
 const topRows = () => LB.high.week ? LB.high.week.run : LB.week;   // home and tally show the best daily run
 const place = rows => { const i = (rows || []).findIndex(r => r.me); return i < 0 ? null : {i, r:rows[i], up:rows.slice(0, i).reverse().find(x => x.pts > rows[i].pts) || null, dn:rows[i + 1] || null}; };
